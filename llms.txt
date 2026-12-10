@@ -1,0 +1,24 @@
+# Realis Aero
+
+> A design system for interfaces that show how a real system is doing: tokens, a spec, a specimen and checks. Every page below is plain Markdown, and every link is relative to this file. The whole spec is one file, realis-aero.md.
+
+## Get started
+- [Introduction](docs/get-started/introduction.md): A design system for interfaces that show how a real system is doing: tokens you import, a spec you read, and checks that hold both to a browser.
+- [How it works](docs/get-started/how-it-works.md): Three token tiers, themes and densities set by attribute, and one rule: components use semantic tokens only, so a theme change needs no rebuild.
+- [Troubleshooting](docs/get-started/troubleshooting.md): Find the symptom, get the cause and the fix. Each one was reproduced in a Tailwind v3 build and in Chromium, and `npm run check:docs` reproduces it again.
+
+## Foundations
+- [Color](docs/foundations/color.md): Every colour is a token with one job: families have meanings, accents are never text, and no state relies on colour alone.
+
+## Components
+- [Button](docs/components/button.md): Five specified variants (three built in the specimen), a 2px solar focus ring, and a disabled state that stays focusable and says why.
+- [Card](docs/components/card.md): A card is layer L2 of a five-layer ladder: tone first, then a hairline, then shadow, and never an empty box.
+- [Dialog](docs/components/dialog.md): A dialog interrupts the flow for one decision: solid over a scrim, focus on the safest answer, and Escape always leaves it.
+- [Field](docs/components/field.md): A field has a visible label, a control at the density's height, a fixed unit and a message that says how to fix it, in eight built states.
+- [Metric](docs/components/metric.md): A metric is a value, its unit and its freshness, drawn in one of eight data states that each have a mark, a text label and, where needed, an edge.
+
+## Reference
+- [Specification](realis-aero.md): The full document: principles, tokens, materials, states, components, implementation and verification.
+- [Changelog](CHANGELOG.md): What changed in each version, and the defects the checks found.
+- [Token file](tokens/realis-aero.tokens.css): The source of truth for every value: three tiers, light, dark and outdoor, three densities.
+- [Agent guide](AGENTS.md): Rules for changing this repository, and the template for a component page.

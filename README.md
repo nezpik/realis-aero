@@ -8,7 +8,10 @@ By Naji Zouiti.
 
 | Path | What it is |
 |---|---|
-| [`realis-aero.md`](realis-aero.md) | The document (v0.5): principles, tokens, tonal ladder, state system, density, tables, layered state and offline, themes, typography, components, implementation, verification |
+| [`docs/`](docs/get-started/introduction.md) | Short pages that route into the document, in the order of [`llms.txt`](llms.txt): [Introduction](docs/get-started/introduction.md), [How it works](docs/get-started/how-it-works.md), [Troubleshooting](docs/get-started/troubleshooting.md), [Color](docs/foundations/color.md), and the components [Button](docs/components/button.md), [Card](docs/components/card.md), [Dialog](docs/components/dialog.md), [Field](docs/components/field.md) and [Metric](docs/components/metric.md). Start here |
+| [`realis-aero.md`](realis-aero.md) | The document (v0.6): principles, tokens, tonal ladder, state system, density, tables, layered state and offline, themes, typography, components, implementation, verification |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version, and the defects the checks found |
+| [`AGENTS.md`](AGENTS.md) and [`llms.txt`](llms.txt) | Rules for agents and contributors, the template for a component page, and the generated index of every page |
 | [`realis-pale.md`](realis-pale.md) | Realis Pale (v0.3, draft): a dusk-native design direction for personal knowledge tools (notebook, bookmarks, wiki, knowledge graph, idea diagram), used alone and late: dim light that follows the hour, sparks of ideas, threads written in the text, a graph that is never arranged for you; derived from Ednocte (pull request 1). Contrast computed from its tokens; a working specimen, checked in a browser |
 | [`tokens/realis-pale.tokens.css`](tokens/realis-pale.tokens.css) | Realis Pale tokens: Dusk, Late and Deep hours and the Last Light variant |
 | [`specimen/pale.html`](specimen/pale.html) | Realis Pale specimen (the hours, the Notebook, Keeps, the Graph, the Spark, the Sketch) and [`specimen/pale-art.html`](specimen/pale-art.html), its illustrations; renders in `specimen/pale/screenshots/` |
@@ -34,6 +37,8 @@ npm run check:glyphs   # every drawn character, in French and Arabic too, is in 
 npm run build:tokens   # regenerate tokens/dist (DTCG JSON, Tailwind preset, React Native module)
 npm run check:pale     # Realis Pale: token contrast in every hour, and the specimen in a real browser
 npm run capture:pale   # review renders of the Realis Pale specimen and illustrations
+npm run check:docs     # the pages under docs/: links, anchors, names, each Troubleshooting symptom reproduced, and each component example compared with the specimen
+npm run build:docs     # rewrite llms.txt from the pages
 npm run check:export   # the export is fresh, valid, and equal to the CSS in a browser; real Tailwind and Style Dictionary builds
 # Reproduce another machine's rendering, e.g. the CI runner's pixel-snapped glyph advances:
 RA_CHROMIUM_ARGS=--font-render-hinting=full npm run check:render
