@@ -3,78 +3,8 @@
 **Version**: 0.5  
 **Date**: November 2026 (v0.4: November 2026, v0.3: October 2026, v0.2: May 2026)  
 **Vision Holder**: Naji Zouiti  
-**Purpose**: Product-ready UI/UX, brand, and implementation specification for a feasible-future aesthetic.
-
-## What Changed in v0.5
-
-v0.5 adds the mechanics that dense and long-running products need. As in v0.4, each addition is in the token file, the specimen and the checks.
-
-- **Density**: comfortable, compact and touch as one token switch. See [Density](#density).
-- **Tables and data grids**: anatomy, a keyboard model implemented and tested key by key, and stated limits. See [Tables & Data Grids](#tables--data-grids).
-- **Layered state, undo and offline**: baseline, committed, queued and draft layers; Apply, Reset, Revert and Undo; offline as a whole-surface state; conflicts shown, not overwritten. See [Layered State, Undo and Offline](#layered-state-undo-and-offline).
-- **Typography as engineering**: bundled open-licensed faces (Source Sans 3, Source Code Pro, Noto Sans Arabic), tabular digits and real weights proven by checks, and a check that every character drawn is covered by a bundled face. See [Font Stack](#font-stack).
-- **Right to left**: the layout mirrors through logical properties, and numbers and dates are isolated. See [Internationalization and Right to Left](#internationalization-and-right-to-left).
-- **Token export**: DTCG JSON for Figma tooling, a Tailwind preset and a React Native module, generated from the token file and checked against it. See [Token Export](#token-export).
-- **The table model, completed**: range selection, copy and paste with a preview, column visibility, order and width with a keyboard alternative for every pointer action, middle truncation of paths, and a virtualized table of 12,408 rows with a measured budget. See [Tables & Data Grids](#tables--data-grids).
-- **The Ruled Sheet and the Writing Workspace, built and measured**: the sheet, the workspace and the reading pages are in a specimen, and 141 checks hold the document's claims to the browser. They found that the pattern could not ship in dark as specified. See [Ruled Sheet](#ruled-sheet-writing--reading).
-- **Glass, specified and measured**: bare glass carries no text, text sits on reading plates, and the plate's legibility is measured on real rendered pixels. All four variants are now tokens, and the internal data layer, glass states and wear are built. See [Glass](#glass).
-- **A settings screen**: staged until Apply, an inert preview, locked settings with their owner, reordering without a pointer, find and stated scope. See [Settings and Personalization](#settings-and-personalization).
-- **Smaller sections**: [Performance](#performance), [Measuring Success](#measuring-success), and zoom in [Accessibility](#accessibility).
-
-Building the checks found defects, corrected here:
-
-- **Numbers and dates broke in right-to-left layouts.** "−12.4" displayed as "12.4−" and "12 Sep 2026" as "Sep 2026 12", because numbers join the bidirectional reordering of their cell. They are now isolated.
-- **Charts clipped their labels in right-to-left pages**, because SVG text anchors follow the page direction while the chart's geometry does not. Charts now keep their own direction.
-- **The 44px input height** made every desktop form and table taller than the work needs. 44px is now the touch density; comfortable is 36px and compact 28px.
-- **Frutiger is a commercial face** that was first in the stack, so a device without it silently drew something else. The stack now leads with a bundled face.
-- **The reason an action was unavailable was a message after a click**, not something a screen reader could find first. Every unavailable action now carries its reason as its description, and still announces it when activated.
-- **The Ruled Sheet could not ship in dark.** Its focus label, focus bar and highlight bar used the primitives `aero-blue-800` and `aero-blue-600`, which measure 1.45:1, 2.50:1 and 2.86:1 in dark (the bars need 3:1, the label 4.5:1). The semantic tokens `state-info-text` and `selected-edge` give 7.61:1 to 8.70:1. Components use semantic tokens only, and this was the clearest case of why.
-- **In forced colors the sheet had no focus indicator at all.** The focus bar and the highlight bar were `box-shadow`, which forced colors removes, and the writing field had `outline: none`. Both bars are now real borders, taken out of the padding so the text does not move.
-- **The reading lines could not be reached from a keyboard** in the first implementation: clickable list items with no role and no tab stop. They are now options in a listbox with one tab stop, arrow keys, Home, End and Enter.
-- **Quick-pick chips were about 26px tall,** under the 36px, 28px and 44px control heights the density system promises. They follow the density now.
-- **The side panel was `aria-modal` but did not trap focus or make the screen inert.** It does both now.
-- **Selecting a reading line rebuilt the list,** which destroyed the element before a double click could land on it: the same defect as the column-resize handle. Selection now updates the lines in place.
-- **Frosted glass was legible only over near-white.** Measured, light frosted glass kept every text role at 4.5:1 only over backdrops brighter than gray 230, and dark frosted glass only below gray 138. Over a mid-gray photograph its muted and state text failed, so the glass could not carry text over the imagery it was specified for. Text now sits on a plate that holds over every backdrop.
-- **The glass tokens contradicted the material table.** `opacity-glass-clear` was 0.72 (table: 0.58) and `opacity-glass-frosted` 0.82 (table: 0.72), nothing used them, and dense hardware glass and the alert blur were not tokens at all. A check now fails if a tint's alpha differs from its token.
-- **Dense hardware glass broke outdoor's AAA promise.** It is a dark subtree, so inside an outdoor page it escaped the outdoor theme and its muted text measured 6.28:1 against the 7:1 target. In outdoor it now stays in the outdoor theme.
-- **Every glass component put text directly on glass**, and the secondary button, the system button and the tooltip were specified as glass over a flat canvas or over arbitrary charts, which the tonal ladder forbids.
-- **A virtualized table cannot be printed.** In print, the large table's spacer rows made the page about 500,000px tall, thousands of blank pages. The large table is now left out of print, and the page says why.
-- **A plain click on a column edge rebuilt the header**, destroying the element before a double click could land on it. A pointer action that changes nothing must not re-render the control under the pointer.
-
-## What Changed in v0.4
-
-v0.4 turns four promises of earlier versions into specifications. Each one is backed by a token file, a working specimen and automated checks that live beside this document.
-
-- **State system**: every product and editing state now has a mark, a text label and, where needed, an edge, with collision rules for the states that share a colour family. See [State System](#state-system).
-- **Live values and data quality**: how freshness, pausing and good, uncertain, stale and bad readings are shown on the value itself. See [Live Values and Data Quality](#live-values-and-data-quality).
-- **Tokens in three tiers**: primitives, semantic and component tokens in [`tokens/realis-aero.tokens.css`](tokens/realis-aero.tokens.css), which is now the source of truth. See [Token Architecture](#token-architecture).
-- **Themes and modes**: a measured dark ladder, an outdoor theme held to AAA, forced colors, print, reduced transparency, and themes that can be set on any element. See [Themes and Modes](#themes-and-modes).
-- **Verification**: three scripts measure the tokens and the rendered specimen. See [Verification](#verification).
-
-Measuring found defects in v0.3, corrected here:
-
-- **Focus ring on a selected item** measured 2.94:1 (solar-700 on aero-blue-100). Focus now re-points to a darker solar on selected surfaces (3.47:1), as muted text already did.
-- **Chart colours** failed twice. On a card, the generation and live-flow colours measured 2.12:1 and 2.29:1. Under simulated deuteranopia, ecological gain and material collapsed into each other (OKLab distance 0.022 against a 0.07 target). Charts now use dedicated series tokens per theme.
-- **Unsaved state used solar**, the family that also means focus and warning. Unsaved is now an ink dot.
-- **Disabled contradicted itself** (neutral fill in one section, reduced opacity in another). Neutral fill is the rule; opacity is for imagery only.
-- **Motion durations** were specified but missing from the CSS. They are tokens now, and drop to 0ms under reduced motion.
-
-## What Changed in v0.3
-
-v0.3 keeps every v0.2 palette family and principle. It adds the missing rule for **how surfaces stack**, measured on the first desktop product built with the system:
-
-- **Tonal ladder**: five named layers (rail, canvas, card, inset, overlay) with measured separation targets. In v0.2 most adjacent layers sat at 1.03–1.08:1 and merged into one cream field.
-- **Dark aerospace rail** for desktop navigation, as the Navigation and Color sections already intended ("dark navigation", "anchor trust in aerospace blue").
-- **Readable metadata**: muted text darkened to meet AA on every light surface (v0.2 graphite-500 measured 3.6–4.3:1).
-- **Identifiable controls**: a 3:1 control edge for inputs and checkboxes (v0.2 borders measured 1.39:1).
-- **Honest overlays**: solid surfaces over a defined scrim; glass only where content moves beneath it.
-- **Danger that can be read and acted on**: coral-700 for danger text and destructive buttons.
-- **Domain semantics**: how the palette families map onto a product outside energy and ecology.
-- **Automated contrast check**: every pair below is meant to be asserted in code against the live tokens.
-
-### v0.3.1: the Ruled Sheet
-
-v0.3.1 adds one pattern, found while building a daily work log: the **Ruled Sheet**, a surface for writing and reading long text that borrows the *structure* of a working notebook (margin, ruled lines, an order of parts) without its texture. Form boxes ask for "a few words"; a ruled page invites the writing the task really needs. See [Ruled Sheet (Writing & Reading)](#ruled-sheet-writing--reading) and [Writing Workspace](#writing-workspace).
+**Purpose**: Product-ready UI/UX, brand, and implementation specification for a feasible-future aesthetic.  
+**Release notes**: [CHANGELOG.md](CHANGELOG.md)
 
 ## Executive Definition
 
@@ -1229,7 +1159,7 @@ The line pitch and the text size are those of a notebook, so they **do not chang
 | Draw focus and highlight bars as borders | Draw them as `box-shadow`: forced colors removes them |
 | Use semantic tokens for the label, the bars and the links | Use `aero-blue-*` primitives: they are 1.45:1 in dark |
 
-#### Accessibility
+#### Ruled Sheet Accessibility
 
 - Every part has a real `<label for>` (the margin label), so it is named without its placeholder.
 - Ruled lines and the margin rule are decoration, not information; they sit behind the text and never lower its contrast. The rule is 1px at the foot of a 28px line, below the descenders of a 15px face.
@@ -2015,18 +1945,70 @@ For tasks whose value is the text the user writes (work logs, reports, maintenan
 
 ## Verification
 
-The claims in the token, state, theme, table, layer and type sections are measured by five scripts. `npm run check` runs all five, and the workflow in `.github/workflows/checks.yml` runs them on every change to the tokens, the specimen or the tools.
+The claims in the token, state, theme, table, layer and type sections are measured by six scripts, one per row below. `npm run check` runs them all (and the Realis Pale checks), and the workflow in `.github/workflows/checks.yml` runs them on every change to the tokens, the specimen or the tools.
 
-| Check | Command | What it enforces |
+| Check | Command | What it guards |
 |---|---|---|
-| **Contrast** | `npm run check:tokens` | **Glass:** every tint's alpha is its token; over pure black and pure white every text role reaches 4.5:1 and every state mark 3:1 on a plate, for every variant in light and dark; every fallback (outdoor, reduced transparency, print, forced colors, no backdrop-filter) makes glass solid; and the envelope of bare glass is printed. **Tokens:** 144 token pairs in each of light, dark and outdoor: layers at least 1.12:1 from their neighbour; text at least 4.5:1 on every surface it can sit on; marks, control edges and focus rings at least 3:1; 7:1 and 4.5:1 in outdoor. Translucent tokens are composited over their surface. Also that the two dark blocks are identical. |
-| **Colour vision** | `npm run check:cvd` | The five family chart series stay at least 0.07 apart in OKLab under simulated protanopia, deuteranopia and tritanopia (Machado 2009), in every theme. |
-| **Rendering** | `npm run check:render` | In a real browser, on [`specimen/index.html`](specimen/index.html). **In each theme:** every state is drawn with a mark and a text label, and no two states share a mark; every run of painted text meets its target against the surface actually behind it; every control shows a focus ring of at least 2px and meets the density's height; disabled controls are focusable, explained and not faded; a dark panel inside another theme resolves its own tokens; pausing changes mark and text. **Density:** the three densities measure 36/28/44px controls and 40/32/48px rows, compact never drops below 24px, type size and rows are identical in all three, rows keep one height, a coarse pointer gets touch. **Table:** the keyboard model key by key (single tab stop, arrows, Home and End, Ctrl+Home and End, paging, header reach, sort, row selection, edit, cancel, commit, Tab while editing, unsaved marks and counts, restoring a value, leaving the grid, frozen key column). **Table, continued:** range selection, copy to the clipboard, paste preview with its skips and cancel, discard; columns (show, hide, reorder within a group, widths, drag and double click, the protected key column, persistence, reset); truncation (the start is cut, the tail stays, no decision value clips, the full text is reachable). **Large table:** 12,408 rows with about twenty in the page, true `aria-rowindex`, Ctrl+End to the last row, selection across scrolling, and the performance budget. **Layers:** every action, enabled and disabled, with the status it announces; offline queueing, partial sync, a conflict and its resolution. **Ruled sheet:** 21 areas of text measured on real pixels in light, dark and outdoor (lowest 5.38, 6.55 and 9.48:1); the geometry of the spec; growth, re-fit and the 120px margin; list continuation, quick picks and focus (a real border, no shadow, text that does not move, bar and label contrast, forced colors); validation and counters; the setup bar and both menus; the modal workspace, its focus trap and keys; drafts and the discard dialog; reading lines (56px, one tab stop, selection never changes a height); print (colour drops out, a signature box); density, right to left and 200% zoom. **Glass:** the glass page rendered with its text hidden, and the contrast of every plate text colour measured against the real pixels behind it, in light, dark, outdoor and reduced transparency (79 plate runs each) and over eight scroll positions of a moving list; the stress backdrops must make bare glass fail (15 of 32 bare runs in light, 19 in dark); no glass inside glass, no text on bare glass outside the stress samples; streams within 10% to 28% and 1px to 2px, eight categories with eight line styles, hidden from assistive technology; each layer switch removes its layer; a fresh reading pulses once on its own line and not under reduced motion; live, stale, offline and maintenance panels behave as specified; reduced transparency, outdoor, forced colors and print make every panel solid; and the page reflows and mirrors. **Settings:** staged until Apply, an inert preview, Reset, Apply and persistence, Revert to defaults, a locked setting with its owner, reordering with announcements, Find, scope, painted contrast and target sizes. **Type:** the bundled faces load, digits are tabular, the four weights differ. **Right to left:** edges, bar, frozen column, alignment, minus sign and date order, and chart text kept inside its frame. **Modes:** glass is solid in outdoor and with reduced transparency; the system preference picks the theme; forced-colors edges, buttons and marks; reduced motion; print is light, leaves out the large table and its controls, and stays under 20,000px tall; at 200% zoom nothing clips. |
-| **Export** | `npm run check:export` | The files in `tokens/dist/` are what the exporter produces from the CSS now. **DTCG:** every leaf typed, every alias resolves with no cycle, the eight sets hold all 240 tokens once each, and, in Chromium, every token in light, dark and outdoor, the compact and touch densities and reduced motion equals what the browser computes from the CSS. **Tailwind:** a real v3 build from the preset, rendered in a browser: 30 utilities equal their CSS variable in each theme, the same class changes colour with the theme and height with the density without a rebuild, the default palette is gone, and every variable the preset names exists. **Style Dictionary:** builds each theme with all 240 tokens resolved, and refuses a broken alias. **React Native:** type declarations for every export, shapes, every colour and state equal to the CSS, text contrast read back from the exported numbers, and the lengths, durations and densities. |
-| **Glyphs** | `npm run check:glyphs` | Every character the specimen, the settings page, the glass page and the ruled sheet draw, in each theme and in French and Arabic, is covered by the bundled face that draws it, read from the WOFF2 character maps. Nothing depends on a system font. |
+| **Contrast** | `npm run check:tokens` | Every token pair, and every glass plate, reaches its contrast target in every theme. |
+| **Colour vision** | `npm run check:cvd` | Chart series stay apart under simulated colour-vision deficiency, in every theme. |
+| **Rendering** | `npm run check:render` | The specimen pages behave as this document says, measured in a real browser. |
+| **Export** | `npm run check:export` | `tokens/dist/` is fresh and equal to the CSS, and real Tailwind, Style Dictionary and React Native consumers read it. |
+| **Glyphs** | `npm run check:glyphs` | Every character drawn, in French and Arabic too, is in a bundled face. |
+| **Docs** | `npm run check:docs` | The pages under `docs/`: every link and anchor resolves, every page is in `llms.txt`, and each symptom in Troubleshooting still reproduces in a real Tailwind build and browser. |
+
+### What each check enforces
+
+#### Contrast
+
+Run with `npm run check:tokens`.
+
+- **Glass:** every tint's alpha is its token; over pure black and pure white every text role reaches 4.5:1 and every state mark 3:1 on a plate, for every variant in light and dark; every fallback (outdoor, reduced transparency, print, forced colors, no backdrop-filter) makes glass solid; and the envelope of bare glass is printed.
+- **Tokens:** 144 token pairs in each of light, dark and outdoor: layers at least 1.12:1 from their neighbour; text at least 4.5:1 on every surface it can sit on; marks, control edges and focus rings at least 3:1; 7:1 and 4.5:1 in outdoor. Translucent tokens are composited over their surface. Also that the two dark blocks are identical.
+
+#### Colour vision
+
+Run with `npm run check:cvd`.
+
+The five family chart series stay at least 0.07 apart in OKLab under simulated protanopia, deuteranopia and tritanopia (Machado 2009), in every theme.
+
+#### Rendering
+
+Run with `npm run check:render`.
+
+In a real browser, on [`specimen/index.html`](specimen/index.html).
+
+- **In each theme:** every state is drawn with a mark and a text label, and no two states share a mark; every run of painted text meets its target against the surface actually behind it; every control shows a focus ring of at least 2px and meets the density's height; disabled controls are focusable, explained and not faded; a dark panel inside another theme resolves its own tokens; pausing changes mark and text.
+- **Density:** the three densities measure 36/28/44px controls and 40/32/48px rows, compact never drops below 24px, type size and rows are identical in all three, rows keep one height, a coarse pointer gets touch.
+- **Table:** the keyboard model key by key (single tab stop, arrows, Home and End, Ctrl+Home and End, paging, header reach, sort, row selection, edit, cancel, commit, Tab while editing, unsaved marks and counts, restoring a value, leaving the grid, frozen key column).
+- **Table, continued:** range selection, copy to the clipboard, paste preview with its skips and cancel, discard; columns (show, hide, reorder within a group, widths, drag and double click, the protected key column, persistence, reset); truncation (the start is cut, the tail stays, no decision value clips, the full text is reachable).
+- **Large table:** 12,408 rows with about twenty in the page, true `aria-rowindex`, Ctrl+End to the last row, selection across scrolling, and the performance budget.
+- **Layers:** every action, enabled and disabled, with the status it announces; offline queueing, partial sync, a conflict and its resolution.
+- **Ruled sheet:** 21 areas of text measured on real pixels in light, dark and outdoor (lowest 5.38, 6.55 and 9.48:1); the geometry of the spec; growth, re-fit and the 120px margin; list continuation, quick picks and focus (a real border, no shadow, text that does not move, bar and label contrast, forced colors); validation and counters; the setup bar and both menus; the modal workspace, its focus trap and keys; drafts and the discard dialog; reading lines (56px, one tab stop, selection never changes a height); print (colour drops out, a signature box); density, right to left and 200% zoom.
+- **Glass:** the glass page rendered with its text hidden, and the contrast of every plate text colour measured against the real pixels behind it, in light, dark, outdoor and reduced transparency (79 plate runs each) and over eight scroll positions of a moving list; the stress backdrops must make bare glass fail (15 of 32 bare runs in light, 19 in dark); no glass inside glass, no text on bare glass outside the stress samples; streams within 10% to 28% and 1px to 2px, eight categories with eight line styles, hidden from assistive technology; each layer switch removes its layer; a fresh reading pulses once on its own line and not under reduced motion; live, stale, offline and maintenance panels behave as specified; reduced transparency, outdoor, forced colors and print make every panel solid; and the page reflows and mirrors.
+- **Settings:** staged until Apply, an inert preview, Reset, Apply and persistence, Revert to defaults, a locked setting with its owner, reordering with announcements, Find, scope, painted contrast and target sizes.
+- **Type:** the bundled faces load, digits are tabular, the four weights differ.
+- **Right to left:** edges, bar, frozen column, alignment, minus sign and date order, and chart text kept inside its frame.
+- **Modes:** glass is solid in outdoor and with reduced transparency; the system preference picks the theme; forced-colors edges, buttons and marks; reduced motion; print is light, leaves out the large table and its controls, and stays under 20,000px tall; at 200% zoom nothing clips.
+
+#### Export
+
+Run with `npm run check:export`.
+
+The files in `tokens/dist/` are what the exporter produces from the CSS now.
+
+- **DTCG:** every leaf typed, every alias resolves with no cycle, the eight sets hold all 240 tokens once each, and, in Chromium, every token in light, dark and outdoor, the compact and touch densities and reduced motion equals what the browser computes from the CSS.
+- **Tailwind:** a real v3 build from the preset, rendered in a browser: 30 utilities equal their CSS variable in each theme, the same class changes colour with the theme and height with the density without a rebuild, the default palette is gone, and every variable the preset names exists.
+- **Style Dictionary:** builds each theme with all 240 tokens resolved, and refuses a broken alias.
+- **React Native:** type declarations for every export, shapes, every colour and state equal to the CSS, text contrast read back from the exported numbers, and the lengths, durations and densities.
+
+#### Glyphs
+
+Run with `npm run check:glyphs`.
+
+Every character the specimen, the settings page, the glass page and the ruled sheet draw, in each theme and in French and Arabic, is covered by the bundled face that draws it, read from the WOFF2 character maps. Nothing depends on a system font.
 
 - **Lowest measured contrast at the time of writing**: text 4.58 (light), 4.50 (dark), 7.37 (outdoor); marks and edges 3.06 (light), 3.29 (dark), 4.69 (outdoor); layers 1.16 (light), 1.13 (dark), 1.18 (outdoor).
-- **Counts at the time of writing**: 464 contrast checks, 12 colour-vision checks, 2,195 render checks, 621 characters checked for coverage, 80 export checks.
+- **Counts**: each script prints its own total when it runs, and the CI log shows them. They are not copied here, because a number typed into prose stops being true the day a check is added.
 - **The render check can reproduce another machine's rendering**: `RA_CHROMIUM_ARGS=--font-render-hinting=full npm run check:render` gives the pixel-snapped glyph widths of the CI runner. The suite passes in both modes.
 - **The checks were tested against the defects they target**: a plate thinned to 45% or a stray text run on bare glass fails the glass checks, a focus bar drawn as `box-shadow`, the primitive `aero-blue-800` for the focus label, a list that rebuilds on selection, a 26px chip or a panel that stops trapping focus fails the sheet checks, a token edited without re-exporting, an alias pointing nowhere or a hand-edited exported colour fails the export checks, and re-introducing an overflowing field, a state edge drawn with `box-shadow`, a paler muted text, a component token declared on the root alone, or a character missing from the bundled face makes them fail.
 - **Review renders** are written to [`specimen/screenshots/`](specimen/screenshots/): each theme, grayscale, forced colors, print and 200% zoom. Grayscale is reviewed by eye.

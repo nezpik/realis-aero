@@ -2,9 +2,9 @@ name: Design system checks
 
 on:
   push:
-    paths: ['tokens/**', 'specimen/**', 'fonts/**', 'tools/**', 'realis-pale.md', 'package.json', '.github/workflows/checks.yml']
+    paths: ['tokens/**', 'specimen/**', 'fonts/**', 'tools/**', 'docs/**', 'realis-aero.md', 'realis-pale.md', 'CHANGELOG.md', 'AGENTS.md', 'llms.txt', 'package.json', '.github/workflows/checks.yml']
   pull_request:
-    paths: ['tokens/**', 'specimen/**', 'fonts/**', 'tools/**', 'realis-pale.md', 'package.json', '.github/workflows/checks.yml']
+    paths: ['tokens/**', 'specimen/**', 'fonts/**', 'tools/**', 'docs/**', 'realis-aero.md', 'realis-pale.md', 'CHANGELOG.md', 'AGENTS.md', 'llms.txt', 'package.json', '.github/workflows/checks.yml']
 
 jobs:
   check:
@@ -28,3 +28,5 @@ jobs:
         run: npm run check:export
       - name: Realis Pale (token contrast per hour, and the specimen in a real browser)
         run: npm run check:pale
+      - name: Docs (every link and anchor resolves, llms.txt is current, each Troubleshooting symptom reproduces)
+        run: npm run check:docs
