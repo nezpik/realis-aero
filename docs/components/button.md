@@ -84,7 +84,9 @@ The label colour is `ink-on-action`, not `ink-primary`. Colours here do not take
 These are stated so nobody assumes they are covered.
 
 - **Tertiary and System are specified but not built.** The specimen defines `btn--primary`, `btn--secondary` and `btn--danger` only.
+- **Only the primary has a Tailwind example,** and it sets the colour, the height and the shape. The specimen's primary also has a faint solar gradient, `shadow-2`, a 560 weight and wider padding, and Secondary and Danger have no class list here yet.
 - **Loading and Offline have no specimen.** No button in the specimen shows them, so no check covers them.
 - **The spec and the specimen disagree on Secondary's border.** The spec says an aerospace-blue border; the specimen draws the control edge (`edge-control`), and that is what the checks measure.
 
 Previous: [Color](../foundations/color.md)
+Next: [Card](card.md)

@@ -4,7 +4,10 @@
 //      Previous/Next links form one chain through every page; llms.txt is generated from the pages and is current.
 //   2. Links: every relative link and every #anchor in the pages, the spec, the changelog, AGENTS.md and the README resolves,
 //      and no link points at an anchor that is ambiguous (a heading title used twice).
-//   3. Names: the colour names and component tokens a page lists exist in the preset and in the token file.
+//   3. Names: the colour names, component tokens, and slot and layer utilities a page lists exist in the preset and in the token file, and each
+//      utility is generated and uses the token its row names.
+//   3b. Examples: each Tailwind example on a component page (and each state in its tables) is rendered with the preset alone and compared,
+//      element by element, with the specimen's own element in light, dark and outdoor.
 //   4. Troubleshooting: every symptom on that page is reproduced with the real Tailwind CLI and in Chromium.
 // Usage: node tools/check-docs.mjs            check
 //        node tools/check-docs.mjs --write    rewrite llms.txt from the pages, then check
@@ -130,11 +133,17 @@ if (color) {
   check(rows.length >= 15, 'color: the name table is there', String(rows.length));
   for (const [, name, v] of rows) check(flat[name] === `var(${v})` && declared(v), `color: ${name} is ${v} in the preset, and the token file declares it`, `${flat[name]}`);
 }
-const button = byPath.get('docs/components/button.md');
-if (button) {
-  const rows = [...button.body.matchAll(/^\| `(--c-button-[a-z-]+)` \| `(--[a-z-]+)` \|$/gm)];
-  check(rows.length === 7, 'button: seven component tokens are listed', String(rows.length));
-  for (const [, c, s] of rows) check(new RegExp(`^\\s*${c}:\\s*var\\(${s}\\);`, 'm').test(tokenCss), `button: ${c} points at ${s} in the token file`);
+// Every page that lists component tokens: each row must point at the semantic token the token file gives it.
+const sectionsOf = body => Object.fromEntries(body.split(/^## /m).slice(1).map(x => [x.slice(0, x.indexOf('\n')).trim(), x.slice(x.indexOf('\n') + 1)]));
+const tableRows = (text, header) => { const lines = text.split('\n'); const i = lines.findIndex(l => l.startsWith(header)); const rows = []; if (i < 0) return rows; for (let j = i + 2; j < lines.length && lines[j].startsWith('|'); j++) rows.push(lines[j].split('|').slice(1, -1).map(c => c.trim())); return rows; };
+const ticks = cell => [...cell.matchAll(/`([^`]+)`/g)].flatMap(m => m[1].split(/\s+/)).filter(Boolean);
+const COMPONENTS = ['button', 'card', 'dialog', 'field', 'metric'].map(n => byPath.get(`docs/components/${n}.md`)).filter(Boolean);
+const TOKEN_COUNT = { button: 7, card: 2, field: 3 };
+for (const pg of COMPONENTS) {
+  const name = pg.path.split('/').pop().replace('.md', '');
+  const rows = tableRows(pg.body, '| Component token |').map(r => [ticks(r[0])[0], ticks(r[1])[0]]);
+  check(rows.length === (TOKEN_COUNT[name] ?? 0), `${name}: the component tokens it lists`, `${rows.length}`);
+  for (const [c, sem] of rows) check(new RegExp(`^\\s*${c}:\\s*var\\(${sem}\\);`, 'm').test(tokenCss), `${name}: ${c} points at ${sem} in the token file`);
 }
 const bare = Object.entries(preset.theme.colors).filter(([, v]) => v && typeof v === 'object' && 'DEFAULT' in v).map(([k]) => k).sort().join(' ');
 check(bare === 'rail surface', 'troubleshooting: only surface and rail have a bare name', bare);
@@ -158,6 +167,43 @@ const MARKUP = `<div id="ok" class="bg-surface text-ink-primary h-control font-s
 <div id="on-action-probe" style="color: var(--color-text-on-action)">x</div><div id="action-probe" style="background: var(--color-action-primary)">x</div>
 <style>:root { --probe-root: var(--color-surface); } :root, [data-theme] { --probe-all: var(--color-surface); }</style>`;
 writeFileSync(join(dir, 'src/index.html'), MARKUP);
+
+// What the component pages say they use: the slot tables and the layer table, and the examples they show.
+const UTIL = [], LAYER_UTILS = [];
+for (const pg of COMPONENTS) {
+  for (const [, tok, util] of tableRows(pg.body, '| Slot |')) for (const cls of ticks(util)) { UTIL.push({ page: pg.path, token: ticks(tok)[0], cls }); check(declared(ticks(tok)[0]), `${pg.path}: ${ticks(tok)[0]} is declared in the token file`); }
+  for (const [, , util] of tableRows(pg.body, '| Layer |')) LAYER_UTILS.push(...ticks(util).map(cls => ({ page: pg.path, cls })));
+}
+const blocks = (pg, heading) => [...(sectionsOf(pg.body)[heading] || '').matchAll(/```html\n([\s\S]*?)```/g)].map(m => m[1].trim());
+const editTag = (html, needle, remove, add) => { let done = false; return html.replace(/class="([^"]*)"/g, (all, c) => { if (done || !c.includes(needle)) return all; done = true; const rm = new Set(remove); return `class="${[...c.split(/\s+/).filter(x => x && !rm.has(x)), ...add].join(' ')}"`; }); };
+const EX = [];
+const metric = byPath.get('docs/components/metric.md'), field = byPath.get('docs/components/field.md'), card = byPath.get('docs/components/card.md'), dialog = byPath.get('docs/components/dialog.md');
+if (metric) {
+  const [live] = blocks(metric, 'In Tailwind');
+  const roles = [[':scope', ':scope'], [':scope > :nth-child(1)', '.state-label'], [':scope > :nth-child(1) svg', '.mark'], [':scope > :nth-child(2)', '.metric__name'], [':scope > :nth-child(3)', '.metric__value'], [':scope > :nth-child(3) > span', '.metric__unit'], [':scope > :nth-child(4)', '.metric__meta']];
+  const rows = tableRows(sectionsOf(metric.body)['In Tailwind'], '| State |');
+  check(rows.length === 8 && !!live, 'metric: eight states and an example', String(rows.length));
+  for (const [state, fam, rm, add, val] of rows) {
+    let h = live.replaceAll('state-live-', `state-${ticks(fam)[0]}-`);
+    h = editTag(h, 'rounded-lg', ticks(rm), ticks(add)); h = editTag(h, 'text-metric-md', [], ticks(val));
+    EX.push({ id: `metric-${state.toLowerCase()}`, html: h, file: 'index.html', root: `.metric[data-state="${state.toLowerCase()}"]`, roles, min: 6 });
+  }
+}
+if (field) {
+  const [rest] = blocks(field, 'In Tailwind');
+  const roles = [[':scope', ':scope'], [':scope > label', '.field__label'], [':scope > div', '.field__control', 'h'], [':scope > div > input', 'input', 'h'], [':scope > div > span', '.field__unit'], [':scope > span', '.field__message'], [':scope > span > svg', '.field__message .mark']];
+  const rows = tableRows(sectionsOf(field.body)['In Tailwind'], '| State |');
+  check(rows.length === 5 && !!rest, 'field: five states and an example', String(rows.length));
+  for (const [state, crm, cadd, iadd, mcol, mark] of rows) {
+    let h = editTag(rest, 'min-h-control', ticks(crm), ticks(cadd)); h = editTag(h, 'flex-1', [], ticks(iadd)); h = editTag(h, 'text-caption', ['text-ink-muted'], ticks(mcol));
+    const m = ticks(mark)[0];
+    if (m) h = h.replace(/(<span class="[^"]*text-caption[^"]*"[^>]*>)([^<]*)(<\/span>)/, `$1<svg class="size-4 flex-none text-state-${m}-mark" aria-hidden="true"><use href="#m-${m}"/></svg><span>$2</span>$3`);
+    EX.push({ id: `field-${state.toLowerCase()}`, html: h, file: 'index.html', root: `.field[data-state="${state.toLowerCase().replace('-', '')}"]`, roles, min: 6, focus: state === 'Rest' });
+  }
+}
+if (card) EX.push({ id: 'card', html: blocks(card, 'In Tailwind')[0], file: 'index.html', root: '.ladder > .card', min: 5, roles: [[':scope', ':scope'], [':scope > div', '.card__body'], [':scope > div > span', '.card__body > .caption'], [':scope > div > div', '.inset'], [':scope > div > div > span', '.inset .caption']] });
+if (dialog) EX.push({ id: 'dialog', html: blocks(dialog, 'In Tailwind')[0], file: 'sheet.html', root: '#confirm-bd', min: 4, roles: [[':scope', ':scope'], [':scope > div', '#confirm', 'w'], ['h2', 'h2'], ['p', 'p']], reveal: '#confirm-bd' });
+writeFileSync(join(dir, 'src/examples.html'), `<body class="bg-canvas text-ink-primary tabular-nums">\n${EX.map(e => e.html).join('\n')}\n${[...UTIL, ...LAYER_UTILS].map(u => `<i class="${u.cls}"></i>`).join('')}`);
 const ENTRIES = {
   full: '@import "./realis/tokens/realis-aero.tokens.css";\n@import "./realis/fonts/realis-aero.fonts.css";\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n',
   tokensonly: '@import "./realis/tokens/realis-aero.tokens.css";\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n',
@@ -229,6 +275,49 @@ for (const [d, h] of [['comfortable', '36px'], ['compact', '28px'], ['touch', '4
   T(await style(page, 'ok', 'height') === h, `data-density="${d}" makes h-control ${h}`, await style(page, 'ok', 'height')); await ctx.close();
 }
 { const { page, ctx } = await open({}); T(await style(page, 'ok', 'height') === '36px', 'with no data-density, h-control is 36px', await style(page, 'ok', 'height')); await ctx.close(); }
+
+// The slot tables and layer table: every utility is generated and points at the token its row names.
+const esc = c => c.replace(/[^\w-]/g, '\\$&');
+const rule = cls => (css.full.match(new RegExp(`\\.${esc(cls)}\\s*\\{([^}]*)\\}`)) || [])[1];
+for (const u of UTIL) { const r = rule(u.cls); check(!!r && r.includes(`var(${u.token})`), `${u.page}: ${u.cls} is generated and uses ${u.token}`, r ? r.trim().slice(0, 120) : 'no rule'); }
+for (const u of LAYER_UTILS) check(!!rule(u.cls), `${u.page}: ${u.cls} is generated`);
+
+// Each example is rendered with the preset alone and compared with the specimen's own element, in every theme.
+const PROPS = ['display', 'backgroundColor', 'color', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'borderInlineStartWidth', 'borderInlineStartStyle', 'borderInlineStartColor', 'borderTopLeftRadius', 'boxShadow', 'paddingTop', 'paddingInlineStart', 'paddingInlineEnd', 'rowGap', 'columnGap', 'maxWidth', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'fontStyle', 'fontVariantNumeric', 'textDecorationLine'];
+const readRoles = (page, rootSel, wrapper, roles, side) => page.evaluate(([rootSel, wrapper, roles, side, PROPS]) => {
+  const root = wrapper ? document.querySelector(`[data-ex="${wrapper}"]`).firstElementChild : document.querySelector(rootSel);
+  return roles.map(r => {
+    const sel = r[side], e = sel === ':scope' ? root : root && root.querySelector(sel);
+    if (!e) return null;
+    const c = getComputedStyle(e), b = e.getBoundingClientRect(), o = {};
+    for (const p of PROPS) o[p] = c[p];
+    if (r[2] && r[2].includes('h')) o.height = Math.round(b.height * 100) / 100;
+    if (r[2] && r[2].includes('w')) o.width = Math.round(b.width * 100) / 100;
+    return o;
+  });
+}, [rootSel, wrapper, roles, side, PROPS]);
+const norm = (o, p) => { let v = o[p]; if (/^border(Top|InlineStart)(Style|Color)$/.test(p) && o[p.replace(/(Style|Color)$/, 'Width')] === '0px') return '(no border)'; if (p === 'boxShadow') v = v.split(/, (?=rgba?\()/).filter(x => !/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px$/.test(x)).join(', ') || 'none'; return v; };
+const harness = join(dir, 'out');
+for (const theme of ['light', 'dark', 'outdoor']) {
+  const file = join(harness, `examples-${theme}.html`);
+  writeFileSync(file, `<!doctype html><html data-theme="${theme}"><head><meta charset="utf-8"><link rel="stylesheet" href="full.css"><link rel="stylesheet" href="../realis/fonts/realis-aero.fonts.css"><style>body{padding:16px;display:grid;gap:12px;width:480px}</style></head><body class="bg-canvas text-ink-primary tabular-nums">${EX.map(e => `<div data-ex="${e.id}">${e.html}</div>`).join('')}</body></html>`);
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mine = await ctx.newPage(); await mine.goto(pathToFileURL(file).href); await mine.evaluate(() => document.fonts.ready);
+  const specimens = {};
+  for (const f of new Set(EX.map(e => e.file))) { const pg = await ctx.newPage(); await pg.goto(`${pathToFileURL(join(root, 'specimen', f)).href}?theme=${theme}`); await pg.evaluate(() => { for (const h of document.querySelectorAll('#confirm-bd')) h.hidden = false; return document.fonts.ready; }); specimens[f] = pg; }
+  for (const e of EX) {
+    const a = await readRoles(specimens[e.file], e.root, null, e.roles, 1), c = await readRoles(mine, null, e.id, e.roles, 0);
+    const diffs = []; let compared = 0;
+    e.roles.forEach((r, i) => { if (!a[i]) { if (c[i]) diffs.push(`${r[0]}: the example has an element the specimen lacks`); return; } if (!c[i]) return diffs.push(`${r[0]}: the example has no such element`); compared++; for (const p of [...PROPS, 'height', 'width']) if (a[i][p] !== undefined && norm(a[i], p) !== norm(c[i], p)) diffs.push(`${r[1]} ${p}: specimen ${norm(a[i], p)}, example ${norm(c[i], p)}`); });
+    check(diffs.length === 0 && compared >= e.min, `${e.id} on its page is computed the same as the specimen (${theme}): ${compared} elements`, diffs.slice(0, 4).join(' | ') || `only ${compared} compared`);
+    if (e.focus) {
+      const ring = (pg, sel) => pg.evaluate(sel => { document.querySelector(sel).focus({ focusVisible: true }); const c = getComputedStyle(document.querySelector(sel).parentElement); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' '); }, sel);
+      const ra = await ring(specimens[e.file], `${e.root} input`), rm = await ring(mine, `[data-ex="${e.id}"] input`);
+      check(ra === rm && ra.startsWith('solid 2px'), `${e.id}: the focus ring is the specimen's (${theme})`, `${ra} | ${rm}`);
+    }
+  }
+  await ctx.close();
+}
 await browser.close();
 
 console.log(failed ? `\n${failed} docs check(s) failed, ${passed} passed.` : `\nAll ${passed} docs checks passed (${pages.length} pages, ${links} links).`);

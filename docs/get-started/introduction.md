@@ -45,6 +45,10 @@ Each links to its full statement in the spec.
 | [Troubleshooting](troubleshooting.md) | A utility, a theme or a font silently does nothing. |
 | [Color](../foundations/color.md) | You are choosing a colour token. |
 | [Button](../components/button.md) | You are building or reviewing a button, or writing the next component page. |
+| [Card](../components/card.md) | You are choosing a surface layer, or building a panel. |
+| [Dialog](../components/dialog.md) | You are interrupting the flow for a decision, or opening a side panel. |
+| [Field](../components/field.md) | You are building an input, with its label, unit, message and states. |
+| [Metric](../components/metric.md) | You are showing a value with its freshness and its data state. |
 
 Everything else is still in the spec, by section: [State System](../../realis-aero.md#state-system), [Tables & Data Grids](../../realis-aero.md#tables--data-grids), [Glass](../../realis-aero.md#glass), [Themes and Modes](../../realis-aero.md#themes-and-modes), [Accessibility](../../realis-aero.md#accessibility) and [Token Export](../../realis-aero.md#token-export).
 

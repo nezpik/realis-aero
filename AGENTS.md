@@ -7,7 +7,7 @@ Realis Aero is a design system kept in this repository: a spec ([`realis-aero.md
 ```sh
 npm install --no-package-lock && npx playwright install chromium
 npm run check          # every check, including the Realis Pale checks
-npm run check:docs     # the pages under docs/: links, anchors, names, and the Troubleshooting reproductions
+npm run check:docs     # the pages under docs/: links, anchors, names, the Troubleshooting reproductions, and the component examples against the specimen
 npm run build:docs     # rewrite llms.txt from the pages
 npm run build:tokens   # regenerate tokens/dist from the token file
 ```
@@ -39,10 +39,10 @@ The pages are short routes into the spec. The spec stays the reference and the t
 Copy [`docs/components/button.md`](docs/components/button.md). Sections, in order:
 
 1. **Lead:** one sentence with a number in it, equal to the description.
-2. **Choose a variant:** a table of variant, use, and whether the specimen builds it.
+2. **Choose a variant:** a table of variant, use, and whether the specimen builds it. For a component whose choice is a state or a layer, say "Choose a state" or add a "Layers" section instead.
 3. **Size:** the control height by density.
-4. **Tokens:** the component's `--c-*` tokens and the semantic token each points at. The check verifies every row.
-5. **In Tailwind:** a short, working example with the v3 preset.
+4. **Tokens:** the component's `--c-*` tokens and the semantic token each points at (`| Component token | Semantic token |`), then the utility for each slot (`| Slot | Token | Utility |`). The check verifies every row, and that each utility is generated and uses the token named.
+5. **In Tailwind:** one `html` block rooted on one element, with the v3 preset alone. `check:docs` renders it and compares it, element by element and in every theme, with the specimen's own element, so it must mirror the specimen's markup. A component with states adds a table of the classes each state removes and adds, and the check applies each row and compares it too (see Metric and Field).
 6. **Accessibility:** focus, states, forced colors, reduced motion, each one a rule and not a hope.
 7. **What is measured:** each claim, and the `npm run check:*` command that measures it.
 8. **Gaps:** what is specified but not built, and where the spec and the specimen disagree.

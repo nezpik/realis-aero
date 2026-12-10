@@ -1954,7 +1954,7 @@ The claims in the token, state, theme, table, layer and type sections are measur
 | **Rendering** | `npm run check:render` | The specimen pages behave as this document says, measured in a real browser. |
 | **Export** | `npm run check:export` | `tokens/dist/` is fresh and equal to the CSS, and real Tailwind, Style Dictionary and React Native consumers read it. |
 | **Glyphs** | `npm run check:glyphs` | Every character drawn, in French and Arabic too, is in a bundled face. |
-| **Docs** | `npm run check:docs` | The pages under `docs/`: every link and anchor resolves, every page is in `llms.txt`, and each symptom in Troubleshooting still reproduces in a real Tailwind build and browser. |
+| **Docs** | `npm run check:docs` | The pages under `docs/`: every link and anchor resolves, every page is in `llms.txt`, each symptom in Troubleshooting still reproduces in a real Tailwind build and browser, and each Tailwind example on a component page, rendered with the preset alone, is computed the same as the specimen's element in light, dark and outdoor. |
 
 ### What each check enforces
 
@@ -2120,7 +2120,7 @@ These are renders of the working specimen, written by `npm run check:render`.
 - **Done in v0.3 and v0.3.1**: tonal ladder, domain semantics, the Ruled Sheet and Writing Workspace.
 - **Done in v0.4**: state system, live values and data quality, three-tier tokens, dark and outdoor themes, forced colors, print, specimen and checks.
 - **Done in v0.5**: the token export, density, the table model (keyboard, range, copy and paste, columns, truncation, large tables), layered state and offline, bundled typography, right to left, settings, performance budgets, glass, the Ruled Sheet and Writing Workspace, and the smaller sections.
-- **Done in v0.6**: a documentation layer over the spec: five pages under `docs/`, `llms.txt`, `AGENTS.md`, `npm run check:docs`, and the release notes moved to [`CHANGELOG.md`](CHANGELOG.md). Tokens, preset and specimen are unchanged.
+- **Done in v0.6**: a documentation layer over the spec: nine pages under `docs/` (Introduction, How it works, Troubleshooting, Color, and the Button, Card, Dialog, Field and Metric components), `llms.txt`, `AGENTS.md`, `npm run check:docs`, and the release notes moved to [`CHANGELOG.md`](CHANGELOG.md). Tokens, preset and specimen are unchanged.
 - **Ruled Sheet, continued**: file attachment with upload and quota (the specimen only reveals the field), a screen-reader pass over the sheet and the reading pages, input-method composition, and a real print and photocopy test.
 - **Tables, continued**: multi-column sort, row grouping, filters inside a column, export (the large table points to it), and bringing table edits into the named-change Undo of the layers model.
 - **Measure on a device**: run the large-table budget on a low-end phone and a low-end laptop, and add frames per second while scrolling, which the check cannot see.
@@ -2133,8 +2133,10 @@ These are renders of the working specimen, written by `npm run check:render`.
 - **Component specs**: Produce Figma variants for every component listed in this document.
 - **Icon library**: Extend the 16px state marks into a 24px icon grid with engineering-natural hybrid motifs.
 - **Token export, continued**: import the DTCG sets into Figma and check them by eye, run the native module on a device with TTF faces, and a Tailwind v4 theme.
-- **Docs, continued**: the other components as pages in the [Button](docs/components/button.md) template, more foundations (typography, density, state), an Install page once the Tailwind v4 question is settled, and a versioning policy.
+- **Docs, continued**: the remaining components as pages in the [Button](docs/components/button.md) template (those the specimen builds first: Table, Tabs and chips, Toggles and controls, Alerts), more foundations (typography, density, state), an Install page once the Tailwind v4 question is settled, and a versioning policy.
 - **Button, finished**: build Tertiary, System, Loading and Offline in the specimen and measure them, and settle whether Secondary's border is aerospace blue (the spec) or the control edge (the specimen).
+- **Type in the preset**: the Type Scale gives each style a weight, a line height and a tracking, but the token file has none of them as tokens, so Tailwind users write `font-[550] leading-[1.05] tracking-[-0.01em]`. Add them as tokens and export them, so `text-metric-md` is the whole style.
+- **State as one attribute in Tailwind**: the specimen sets `data-state` once and the colours follow. The preset needs an equivalent (a plugin with `data-state` variants) so a metric or a field does not repeat two to four classes per state.
 - **Tailwind v4**: the preset's header says to load it with `@config`, while [Token Export](#token-export) says v4 is not covered. Test it and make the two agree.
 - **Content model**: Define standard data fields for metrics, timestamps, confidence, and source attribution.
 

@@ -12,6 +12,10 @@
 
 ## Components
 - [Button](docs/components/button.md): Five specified variants (three built in the specimen), a 2px solar focus ring, and a disabled state that stays focusable and says why.
+- [Card](docs/components/card.md): A card is layer L2 of a five-layer ladder: tone first, then a hairline, then shadow, and never an empty box.
+- [Dialog](docs/components/dialog.md): A dialog interrupts the flow for one decision: solid over a scrim, focus on the safest answer, and Escape always leaves it.
+- [Field](docs/components/field.md): A field has a visible label, a control at the density's height, a fixed unit and a message that says how to fix it, in eight built states.
+- [Metric](docs/components/metric.md): A metric is a value, its unit and its freshness, drawn in one of eight data states that each have a mark, a text label and, where needed, an edge.
 
 ## Reference
 - [Specification](realis-aero.md): The full document: principles, tokens, materials, states, components, implementation and verification.
