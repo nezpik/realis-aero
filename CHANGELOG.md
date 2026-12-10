@@ -2,7 +2,25 @@
 
 What changed in each version of Realis Aero, and the defects the checks found while it was built. The document itself is [`realis-aero.md`](realis-aero.md).
 
-Realis Aero is at version 0.5 and is used from this repository: it is not published as a package (`"private": true` in `package.json`). Versions are numbered 0.x; each one changes the token file, the specimen, the checks and the document together, as its entries say.
+Realis Aero is at version 0.5 and is used from this repository: it is not published as a package (`"private": true` in `package.json`). Versions are numbered 0.x. Each entry says which of the token file, the specimen, the checks and the document it changed.
+
+## v0.6
+
+v0.6 is a documentation release. The token file, the Tailwind preset, the exports and the specimen's behaviour are unchanged (only their version labels moved). It adds a short route into the spec, and checks that hold that route to a browser.
+
+- **Five pages under `docs/`**: [Introduction](docs/get-started/introduction.md), [How it works](docs/get-started/how-it-works.md), [Troubleshooting](docs/get-started/troubleshooting.md), [Color](docs/foundations/color.md) and [Button](docs/components/button.md), chained by Previous and Next links. A page names tokens and links to the spec section that states them; it never copies a value or one of the spec's tables.
+- **Troubleshooting, reproduced**: eight symptoms that fail silently (a replaced palette, no opacity modifier on a variable colour, no bare `ink`, a missing token file, fonts that 404 when imported through Tailwind's CLI, `data-theme`, `data-density`, and a derived token declared on `:root` alone), each reproduced with the Tailwind v3 CLI and in Chromium.
+- **A component page template**: the Button page, with a section for what is specified but not built. The template is in [`AGENTS.md`](AGENTS.md).
+- **`llms.txt` and `AGENTS.md`**: an index of every page, generated from the pages, and the rules for changing this repository.
+- **`npm run check:docs`**: frontmatter and version, the Previous/Next chain, every link and anchor in the pages, the spec, this file, `AGENTS.md` and the README, the colour and button-token tables against the preset and the token file, `llms.txt` freshness, and the Troubleshooting reproductions. Wired into `npm run check` and the workflow. It was tested by introducing seven defects on purpose, and caught each.
+- **Release notes out of the spec**: the "What Changed" sections moved here, and the spec opens on the Executive Definition.
+- **A shorter Verification section**: one row per check, with the enumeration beneath, and no check counts typed into prose.
+
+Writing the pages found one defect, corrected here:
+
+- **`#accessibility` pointed at the wrong section.** Two headings were titled "Accessibility", and the Ruled Sheet's came first, so the anchor resolved to it and not to the Accessibility section. The sub-heading is now "Ruled Sheet Accessibility".
+
+It also found three things that are stated in the pages and not yet fixed: Tertiary, System, Loading and Offline buttons are specified but not built, and the spec and the specimen disagree on Secondary's border; the preset's header says Tailwind v4 loads with `@config` while the spec says v4 is not covered; and the fonts stylesheet breaks when Tailwind's CLI inlines it. The first two are on the [next steps](realis-aero.md#recommended-v07-next-steps) list; the fonts one is documented under Troubleshooting.
 
 ## v0.5
 

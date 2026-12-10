@@ -1,7 +1,7 @@
 ---
 title: "Introduction"
 description: "A design system for interfaces that show how a real system is doing: tokens you import, a spec you read, and checks that hold both to a browser."
-version: "0.5"
+version: "0.6"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -54,6 +54,6 @@ These pages are the short route in. The spec stays the reference, and the token 
 
 ## Version
 
-These pages document Realis Aero v0.5, which is stamped in each page's frontmatter and checked against the spec. Release notes are in [`CHANGELOG.md`](../../CHANGELOG.md).
+These pages document Realis Aero v0.6, which is stamped in each page's frontmatter and checked against the spec. Release notes are in [`CHANGELOG.md`](../../CHANGELOG.md).
 
 Next: [How it works](how-it-works.md)

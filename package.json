@@ -1,6 +1,6 @@
 {
   "name": "realis-aero",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Realis Aero: a design system for a feasible future, with tokens, a specimen and checks.",
   "type": "module",

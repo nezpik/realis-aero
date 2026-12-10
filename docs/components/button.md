@@ -1,7 +1,7 @@
 ---
 title: "Button"
 description: "Five specified variants (three built in the specimen), a 2px solar focus ring, and a disabled state that stays focusable and says why."
-version: "0.5"
+version: "0.6"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -26,7 +26,7 @@ In a dialog, and in the footer of the [Writing Workspace](../../realis-aero.md#w
 
 ## Size
 
-A button is as tall as the density's control height: 36px comfortable, 28px compact, 44px touch, and never below 24px. In Tailwind that is `h-control`. See [Density](../../realis-aero.md#density).
+A button is at least the density's control height: 36px comfortable, 28px compact, 44px touch, and never below 24px. The specimen sets it as a minimum; in Tailwind, `h-control` fixes it and `min-h-control` sets the minimum. See [Density](../../realis-aero.md#density).
 
 ## Tokens
 

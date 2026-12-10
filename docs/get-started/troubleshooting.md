@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting"
 description: "Find the symptom, get the cause and the fix. Each one was reproduced in a Tailwind v3 build and in Chromium, and `npm run check:docs` reproduces it again."
-version: "0.5"
+version: "0.6"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -10,7 +10,7 @@ version: "0.5"
 
 Find the symptom, get the cause and the fix. Each one was reproduced in a Tailwind v3 build and in Chromium, and `npm run check:docs` reproduces it again.
 
-Every symptom here fails silently: no error, no console message. They apply to the token file and the [Tailwind v3 preset](../../realis-aero.md#token-export). Tailwind v4 is not covered.
+None of these stops the build, and all but one print nothing in the browser console; the exception is a broken font URL, where the browser logs the failed request. They apply to the token file and the [Tailwind v3 preset](../../realis-aero.md#token-export). Tailwind v4 is not covered.
 
 | Symptom | Cause |
 |---|---|
@@ -31,7 +31,7 @@ Every symptom here fails silently: no error, no console message. They apply to t
 
 ## `bg-surface/50` does nothing
 
-**Cause.** Every colour in the preset is a `var(--…)`. Tailwind v3 cannot apply an opacity modifier to a variable, so it generates nothing for `bg-surface/50` or `bg-action-primary/20`.
+**Cause.** Every colour in the preset is a plain `var(--…)`, and Tailwind v3 cannot apply an opacity modifier to a value like that, so it generates nothing for `bg-surface/50` or `bg-action-primary/20`.
 
 **Fix.** For a soft fill, use a state tint such as `bg-state-warning-tint`. Use the `glass` tokens only where [glass is allowed](../../realis-aero.md#where-glass-is-allowed), with text on a reading plate.
 
@@ -80,7 +80,7 @@ Every symptom here fails silently: no error, no console message. They apply to t
 
 ## How these were checked
 
-Each entry above was reproduced with Tailwind 3.4.19 and Chromium against the v0.5 preset and token file, and `npm run check:docs` repeats the reproduction, so a change to the preset that makes an entry untrue fails the check.
+Each entry above was reproduced with Tailwind 3.4.19 and Chromium against the v0.6 preset and token file, and `npm run check:docs` repeats the reproduction, so a change to the preset that makes an entry untrue fails the check.
 
 Previous: [How it works](how-it-works.md)
 Next: [Color](../foundations/color.md)

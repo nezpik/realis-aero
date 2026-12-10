@@ -1,7 +1,7 @@
 ---
 title: "Color"
 description: "Every colour is a token with one job: families have meanings, accents are never text, and no state relies on colour alone."
-version: "0.5"
+version: "0.6"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)

@@ -1,7 +1,7 @@
 ---
 title: "How it works"
 description: "Three token tiers, themes and densities set by attribute, and one rule: components use semantic tokens only, so a theme change needs no rebuild."
-version: "0.5"
+version: "0.6"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)

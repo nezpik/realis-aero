@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdtemp
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -165,13 +165,17 @@ const ENTRIES = {
 };
 const cli = require.resolve('tailwindcss/lib/cli.js');
 const css = {};
+let cliOutput = '';
 for (const [name, text] of Object.entries(ENTRIES)) {
   writeFileSync(join(dir, `${name}.css`), text);
-  execFileSync(process.execPath, [cli, '-c', join(dir, 'tailwind.config.cjs'), '-i', join(dir, `${name}.css`), '-o', join(dir, `out/${name}.css`)], { cwd: dir, stdio: 'pipe' });
+  const run = spawnSync(process.execPath, [cli, '-c', join(dir, 'tailwind.config.cjs'), '-i', join(dir, `${name}.css`), '-o', join(dir, `out/${name}.css`)], { cwd: dir, encoding: 'utf8' });
+  cliOutput += (run.stdout || '') + (run.stderr || '');
+  check(run.status === 0, `the Tailwind CLI builds ${name}.css`, run.stderr);
   css[name] = readFileSync(join(dir, `out/${name}.css`), 'utf8');
 }
 const has = (c, cls) => new RegExp(`\\.${cls.replace(/[/]/g, '\\\\/')}\\s*[{,:]`).test(c);
 const T = (cond, name, detail) => check(cond, `troubleshooting: ${name}`, detail);
+T(!/warn|error|unknown|not found/i.test(cliOutput), 'the build says nothing about the unknown classes', cliOutput.trim().slice(0, 200));
 T(!['bg-white', 'text-gray-500', 'bg-blue-500'].some(c => has(css.full, c)), 'bg-white, text-gray-500 and bg-blue-500 generate no CSS');
 T(!['bg-surface/50', 'bg-action-primary/20'].some(c => has(css.full, c)), 'bg-surface/50 and bg-action-primary/20 generate no CSS');
 T(!has(css.full, 'text-ink') && has(css.full, 'text-ink-primary'), 'text-ink generates no CSS, and text-ink-primary does');
@@ -181,7 +185,8 @@ let n = 0;
 async function open({ css: entry = 'full', attrs = '', scheme = 'light', link = false }) {
   const ctx = await browser.newContext({ colorScheme: scheme });
   const page = await ctx.newPage();
-  const failedRequests = [];
+  const failedRequests = [], consoleMessages = [];
+  page.on('console', m => consoleMessages.push(`${m.type()}: ${m.text()}`));
   page.on('response', r => { if (r.status() >= 400) failedRequests.push(r.status()); });
   page.on('requestfailed', () => failedRequests.push('failed'));
   const file = join(dir, `out/page-${n++}.html`);
@@ -189,13 +194,13 @@ async function open({ css: entry = 'full', attrs = '', scheme = 'light', link = 
   await page.goto(pathToFileURL(file).href);
   await page.evaluate(async () => { document.getElementById('ok').textContent += ''; await document.fonts.ready; });
   await page.waitForTimeout(150);
-  return { page, ctx, failedRequests };
+  return { page, ctx, failedRequests, consoleMessages };
 }
 const style = (page, id, prop) => page.evaluate(([id, prop]) => getComputedStyle(document.getElementById(id))[prop], [id, prop]);
 const faces = page => page.evaluate(() => [...document.fonts].filter(f => f.family === 'Source Sans 3').map(f => f.status));
 
 { // the theme, and the pieces that do not apply
-  const { page, ctx } = await open({ attrs: 'data-theme="light"' });
+  const { page, ctx, consoleMessages } = await open({ attrs: 'data-theme="light"' });
   const lightSurface = await style(page, 'light-probe', 'backgroundColor'), darkSurface = await style(page, 'dark-probe', 'backgroundColor');
   T(lightSurface !== darkSurface && lightSurface !== 'rgba(0, 0, 0, 0)', 'light and dark surfaces are two different, real colours', `${lightSurface} | ${darkSurface}`);
   T(await style(page, 'white', 'backgroundColor') === 'rgba(0, 0, 0, 0)' && await style(page, 'alpha', 'backgroundColor') === 'rgba(0, 0, 0, 0)', 'bg-white and a bg-surface/50 element are left transparent');
@@ -205,13 +210,14 @@ const faces = page => page.evaluate(() => [...document.fonts].filter(f => f.fami
   T(btn.bg === btn.want && btn.fg === btn.wantFg && btn.h === '36px' && parseFloat(btn.r) > 100, 'the Tailwind primary button on the Button page is the action colour, 36px tall, with its on-action label and a pill radius', JSON.stringify(btn));
   T(await style(page, 'inner', 'backgroundColor') === darkSurface, 'a data-theme="dark" panel inside a light page is dark');
   T(await style(page, 'rootonly', 'backgroundColor') === lightSurface && await style(page, 'everywhere', 'backgroundColor') === darkSurface, 'a derived token declared on :root alone keeps the root theme in a themed panel; on :root, [data-theme] it follows the panel');
-  T(!(await faces(page)).includes('loaded') && (await faces(page)).includes('error'), 'with the fonts stylesheet @import-ed through the CLI, the face ends in error', JSON.stringify(await faces(page)));
+  T(!(await faces(page)).includes('loaded') && (await faces(page)).includes('error') && consoleMessages.some(m => /^error/.test(m)), 'with the fonts stylesheet @import-ed through the CLI, the face ends in error and the browser logs the failed request', JSON.stringify([await faces(page), consoleMessages]));
   await ctx.close();
 }
-{ const { page, ctx } = await open({ css: 'none' });
+{ const { page, ctx, consoleMessages } = await open({ css: 'none' });
+  T(consoleMessages.length === 0, 'with no token file the console stays empty', consoleMessages.join(' | '));
   T(await style(page, 'ok', 'backgroundColor') === 'rgba(0, 0, 0, 0)' && await style(page, 'ok', 'height') !== '36px', 'with no token file, bg-surface is transparent and h-control has no height', await style(page, 'ok', 'height')); await ctx.close(); }
-{ const { page, ctx } = await open({ css: 'tokensonly' });
-  T((await faces(page)).length === 0, 'with no fonts stylesheet, no Source Sans 3 face is declared'); await ctx.close();
+{ const { page, ctx, consoleMessages } = await open({ css: 'tokensonly' });
+  T((await faces(page)).length === 0 && consoleMessages.length === 0, 'with no fonts stylesheet, no Source Sans 3 face is declared and the console stays empty', consoleMessages.join(' | ')); await ctx.close();
   const l = await open({ css: 'tokensonly', link: true });
   T((await faces(l.page)).includes('loaded') && l.failedRequests.length === 0, 'linking the fonts stylesheet on its own loads the face, with no failed request', JSON.stringify([await faces(l.page), l.failedRequests])); await l.ctx.close(); }
 { const lightSurface = await (async () => { const { page, ctx } = await open({ attrs: 'data-theme="light"' }); const v = await style(page, 'light-probe', 'backgroundColor'); await ctx.close(); return v; })();

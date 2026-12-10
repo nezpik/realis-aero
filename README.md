@@ -9,7 +9,7 @@ By Naji Zouiti.
 | Path | What it is |
 |---|---|
 | [`docs/`](docs/get-started/introduction.md) | Short pages that route into the document, in the order of [`llms.txt`](llms.txt): [Introduction](docs/get-started/introduction.md), [How it works](docs/get-started/how-it-works.md), [Troubleshooting](docs/get-started/troubleshooting.md), [Color](docs/foundations/color.md) and [Button](docs/components/button.md). Start here |
-| [`realis-aero.md`](realis-aero.md) | The document (v0.5): principles, tokens, tonal ladder, state system, density, tables, layered state and offline, themes, typography, components, implementation, verification |
+| [`realis-aero.md`](realis-aero.md) | The document (v0.6): principles, tokens, tonal ladder, state system, density, tables, layered state and offline, themes, typography, components, implementation, verification |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version, and the defects the checks found |
 | [`AGENTS.md`](AGENTS.md) and [`llms.txt`](llms.txt) | Rules for agents and contributors, the template for a component page, and the generated index of every page |
 | [`realis-pale.md`](realis-pale.md) | Realis Pale (v0.3, draft): a dusk-native design direction for personal knowledge tools (notebook, bookmarks, wiki, knowledge graph, idea diagram), used alone and late: dim light that follows the hour, sparks of ideas, threads written in the text, a graph that is never arranged for you; derived from Ednocte (pull request 1). Contrast computed from its tokens; a working specimen, checked in a browser |

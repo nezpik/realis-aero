@@ -6,7 +6,7 @@ Realis Aero is a design system kept in this repository: a spec ([`realis-aero.md
 
 ```sh
 npm install --no-package-lock && npx playwright install chromium
-npm run check          # every check below, and the Realis Pale checks
+npm run check          # every check, including the Realis Pale checks
 npm run check:docs     # the pages under docs/: links, anchors, names, and the Troubleshooting reproductions
 npm run build:docs     # rewrite llms.txt from the pages
 npm run build:tokens   # regenerate tokens/dist from the token file
