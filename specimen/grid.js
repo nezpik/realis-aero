@@ -14,7 +14,7 @@
   var say = function (t) { $('grid-say').textContent = t; };
 
   var COLS = [
-    { id: 'asset', label: 'Asset', key: true, sort: true, w: 176 },
+    { id: 'asset', label: 'Asset', key: true, sort: true, w: 200 },
     { id: 'site', label: 'Site', group: 'Identity', sort: true, w: 140 },
     { id: 'path', label: 'Location', group: 'Identity', mid: true, w: 216 },
     { id: 'now', label: 'Now kW', group: 'Output', num: true, sort: true, w: 112 },
@@ -71,7 +71,7 @@
   function cellHtml(row, c, first) {
     var cls = [c.key && 'key', c.num && 'num', first && 'group', c.muted && 'muted'].filter(Boolean).join(' ');
     var attrs = ' role="gridcell" tabindex="-1" data-col="' + c.id + '"' + (cls ? ' class="' + cls + '"' : ''), inner;
-    if (c.key) { attrs += ' data-state="' + row.state + '"'; inner = '<span class="key__inner"><span class="slot">' + (row.mark ? mark(row.mark) : '') + '</span><span>' + esc(row.asset) + '</span></span>'; }
+    if (c.key) { attrs += ' data-state="' + row.state + '"'; inner = '<span class="key__inner"><span class="tick" aria-hidden="true"></span><span class="slot">' + (row.mark ? mark(row.mark) : '') + '</span><span>' + esc(row.asset) + '</span></span>'; }
     else if (c.id === 'state') { attrs += ' data-state="' + row.state + '"'; inner = '<span class="state-label">' + esc(row.label) + '</span>'; }
     else if (c.mid) {
       var t = row.path; attrs += ' data-full="' + esc(t) + '"';
@@ -294,6 +294,7 @@
     var cell = ev.target.closest('th[role="columnheader"], td');
     if (!cell || editing) return;
     activate(cell); clearRange(); counts();
+    if (ev.target.closest('.tick')) { var picked = rowById(cell.parentElement.dataset.id); picked.selected = !picked.selected; rowAnchor = picked.id; render(true); return; }
     if (cell.matches('th[aria-sort]')) sortBy(cell);
   });
   grid.addEventListener('dblclick', function (ev) {

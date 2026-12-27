@@ -1,7 +1,7 @@
 ---
 title: "Troubleshooting"
 description: "Find the symptom, get the cause and the fix. Each one was reproduced in a Tailwind v3 build and in Chromium, and `npm run check:docs` reproduces it again."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -80,7 +80,7 @@ None of these stops the build, and all but one print nothing in the browser cons
 
 ## How these were checked
 
-Each entry above was reproduced with Tailwind 3.4.19 and Chromium against the v0.6 preset and token file, and `npm run check:docs` repeats the reproduction, so a change to the preset that makes an entry untrue fails the check.
+Each entry above was reproduced with Tailwind 3.4.19 and Chromium against the v0.7 preset and token file, and `npm run check:docs` repeats the reproduction, so a change to the preset that makes an entry untrue fails the check.
 
 Previous: [How it works](how-it-works.md)
 Next: [Color](../foundations/color.md)

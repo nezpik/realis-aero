@@ -2,7 +2,17 @@
 
 What changed in each version of Realis Aero, and the defects the checks found while it was built. The document itself is [`realis-aero.md`](realis-aero.md).
 
-Realis Aero is at version 0.6 and is used from this repository: it is not published as a package (`"private": true` in `package.json`). Versions are numbered 0.x. Each entry says which of the token file, the specimen, the checks and the document it changed.
+Realis Aero is at version 0.7 and is used from this repository: it is not published as a package (`"private": true` in `package.json`). Versions are numbered 0.x. Each entry says which of the token file, the specimen, the checks and the document it changed.
+
+## v0.7, and Realis Pale v0.5
+
+One change in both: **the holder** takes the place of the bold coloured bar on the leading edge. No token has a new value.
+
+- **The holder**: an upright and a foot, like a bookend, that what matters rests in. It means "this is where you are" or "this needs care". See [The Holder](realis-aero.md#the-holder). It is on degraded and maintenance cards, an invalid field, a conflict, the current place in the rail, a selected list item and reading line, the highlighted part of a sheet, a failure notice, and the plate of maintenance and alert glass. In Realis Pale it is on the lit Pane.
+- **Table rows have a selection box** with a tick, before the marker slot. Rows are chosen several at a time, so a holder on each would hold nothing. A press on the box does what Space does, which the pointer could not do before. The large table had only a fill to say a row was selected; it now has the tick too.
+- **Focus in the Ruled Sheet is the standard ring.** It was a 2px blue bar, against the rule that focus is always an offset ring and nothing else.
+- **The Tailwind preset** has `held`, `held-close` and `holder-*`. The Metric and Field pages use them, and the padding that made room for the bar is gone.
+- **Checks** measure the holder where it is drawn: its two borders, its colour and contrast, its side in right to left, forced colors and print, and that nothing moves when it arrives.
 
 ## Realis Pale v0.4
 
@@ -33,7 +43,7 @@ Writing the pages found one defect, corrected here:
 
 Rendering the component examples found one more: a text input does not inherit `tabular-nums` from `body` under Tailwind's preflight, so digits in a field were proportional until the example set it on the input. The Field page now says so.
 
-It also found things that are stated in the pages and not yet fixed. The preset has no weight, line-height or tracking utilities, because the token file has no tokens for them, so a metric, a label or a dialog title needs arbitrary values (`font-[550] leading-[1.05] tracking-[-0.01em]`). Each state of a metric needs two to four class changes where the specimen sets one attribute. The spec puts dialogs on two layers and lists elevation 4 for hero overlays only, and its Forms & Inputs section asks for a border change on focus that the specimen does not draw. And three more: Tertiary, System, Loading and Offline buttons are specified but not built, and the spec and the specimen disagree on Secondary's border; the preset's header says Tailwind v4 loads with `@config` while the spec says v4 is not covered; and the fonts stylesheet breaks when Tailwind's CLI inlines it. The first two are on the [next steps](realis-aero.md#recommended-v07-next-steps) list; the fonts one is documented under Troubleshooting.
+It also found things that are stated in the pages and not yet fixed. The preset has no weight, line-height or tracking utilities, because the token file has no tokens for them, so a metric, a label or a dialog title needs arbitrary values (`font-[550] leading-[1.05] tracking-[-0.01em]`). Each state of a metric needs two to four class changes where the specimen sets one attribute. The spec puts dialogs on two layers and lists elevation 4 for hero overlays only, and its Forms & Inputs section asks for a border change on focus that the specimen does not draw. And three more: Tertiary, System, Loading and Offline buttons are specified but not built, and the spec and the specimen disagree on Secondary's border; the preset's header says Tailwind v4 loads with `@config` while the spec says v4 is not covered; and the fonts stylesheet breaks when Tailwind's CLI inlines it. The first two are on the [next steps](realis-aero.md#recommended-v08-next-steps) list; the fonts one is documented under Troubleshooting.
 
 ## v0.5
 

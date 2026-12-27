@@ -1,7 +1,7 @@
 ---
 title: "Button"
 description: "Five specified variants (three built in the specimen), a 2px solar focus ring, and a disabled state that stays focusable and says why."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)

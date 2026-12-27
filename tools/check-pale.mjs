@@ -343,6 +343,16 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   await fc.ctx.close(); await page.ctx.close();
 }
 
+// The holder: one lit Pane, resting in lantern light at every hour, and no bar down one side anywhere.
+for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep', '?hour=deep'], ['last light', '?theme=last-light']]) {
+  const page = await open({}, q);
+  const h = await page.evaluate(() => { const lit = [...document.querySelectorAll('.pane--lit')], b = getComputedStyle(lit[0], '::before'), probe = document.createElement('i'); document.body.append(probe); probe.style.color = 'var(--rp-evening)'; const ground = getComputedStyle(probe).color; probe.remove();
+    return { n: lit.length, up: b.borderInlineStartWidth, foot: b.borderBlockEndWidth, out: parseFloat(b.insetInlineStart), ink: b.borderInlineStartColor, ground, bars: [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); return e.getClientRects().length && parseFloat(c.borderInlineStartWidth) >= 2 && parseFloat(c.borderInlineStartWidth) > parseFloat(c.borderInlineEndWidth); }).map(e => e.className) }; });
+  const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, [hi, lo] = [L(h.ink), L(h.ground)].sort((a, b) => b - a), k = (hi + 0.05) / (lo + 0.05);
+  check(h.n === 1 && h.up === '3px' && h.foot === '3px' && h.out < -4 && k >= 3 && !h.bars.length, `${name}: one Pane is lit, in a holder that reaches 3:1 (${f2(k)}), and nothing has a bar down one side`, JSON.stringify(h));
+  await page.ctx.close();
+}
+
 // 2e. Forced colours.
 {
   const fc = await open({ forcedColors: 'active' });

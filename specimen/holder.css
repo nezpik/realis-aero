@@ -1,0 +1,45 @@
+/* The Holder: a bookend. An upright and a foot that what matters rests in, with a sliver of light between them.
+ * It says one of two things: this is where you are, or this needs care. The mark and the words say which.
+ * It is a real border, so forced colors keeps it, and it takes no room, so nothing moves when it arrives.
+ * :where keeps the list below every component rule, so a state sets only its colour. It is every place that has a holder. Rows chosen several at a time are not here: they have a fill and a tick. */
+:where(.metric[data-state="degraded"], .metric[data-state="maintenance"], .field[data-state="error"] .field__control, .conflict,
+  .rail a[aria-current], .list__item[aria-selected="true"], .line[aria-selected="true"],
+  .part--highlight .part__body, .composer__banner--error,
+  .glass:is([data-state="maintenance"], [data-state="warning"], [data-state="error"]) > .glass__plate:first-of-type) {
+  position: relative;
+  --holder: var(--color-selected-edge);
+  --holder-out: 5px;          /* the sliver of light between it and the card */
+  --holder-edge: var(--stroke-sm); /* the card's own border, which it starts outside of */
+  --holder-tall: min(62%, 104px);
+  --holder-foot: min(40%, 52px);
+  --holder-round: calc(var(--radius-lg) + 4px);
+}
+:where(.metric[data-state="degraded"], .metric[data-state="maintenance"], .field[data-state="error"] .field__control, .conflict,
+  .rail a[aria-current], .list__item[aria-selected="true"], .line[aria-selected="true"],
+  .part--highlight .part__body, .composer__banner--error,
+  .glass:is([data-state="maintenance"], [data-state="warning"], [data-state="error"]) > .glass__plate:first-of-type)::before {
+  content: ""; position: absolute; box-sizing: border-box; pointer-events: none;
+  inset-block-end: calc(-1 * (var(--holder-out) + var(--holder-edge)));
+  inset-inline-start: calc(-1 * (var(--holder-out) + var(--holder-edge)));
+  block-size: var(--holder-tall); inline-size: var(--holder-foot);
+  border: 0 solid var(--holder); border-block-end-width: var(--stroke-state); border-inline-start-width: var(--stroke-state);
+  border-end-start-radius: var(--holder-round);
+}
+/* On a low control and on a plate it closes up against the edge, clear of the focus ring. */
+:where(.field[data-state="error"] .field__control, .conflict, .rail a[aria-current], .part--highlight .part__body,
+  .glass:is([data-state="maintenance"], [data-state="warning"], [data-state="error"]) > .glass__plate:first-of-type) {
+  --holder-out: 0px; --holder-tall: 70%; --holder-foot: 20px; --holder-round: var(--radius-sm);
+}
+/* In a row that runs from edge to edge it stands inside. */
+:where(.list__item[aria-selected="true"], .line[aria-selected="true"], .composer__banner--error) {
+  --holder-out: -4px; --holder-edge: 0px; --holder-tall: 60%; --holder-foot: 20px; --holder-round: var(--radius-xs);
+}
+.rail a[aria-current] { --holder: var(--color-rail-accent); --holder-edge: 0px; }
+.part--highlight .part__body { --holder-edge: 0px; --holder-tall: 80%; --holder-foot: 40px; }
+.metric[data-state], .field[data-state="error"] .field__control { --holder: var(--s-mark); }
+.conflict { --holder: var(--state-warning-mark); }
+.composer__banner--error { --holder: var(--state-error-mark); }
+.glass[data-state="maintenance"] > .glass__plate { --holder: var(--state-maintenance-mark); }
+.glass[data-state="warning"] > .glass__plate { --holder: var(--state-warning-mark); }
+.glass[data-state="error"] > .glass__plate { --holder: var(--state-error-mark); }
+@media (forced-colors: active) { .list__item[aria-selected="true"], .rail a[aria-current], .line[aria-selected="true"] { --holder: HighlightText; } }

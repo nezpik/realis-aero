@@ -1,7 +1,7 @@
 ---
 title: "Card"
 description: "A card is layer L2 of a five-layer ladder: tone first, then a hairline, then shadow, and never an empty box."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)

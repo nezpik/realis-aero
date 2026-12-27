@@ -150,7 +150,7 @@
   --stroke-sm: 1px;
   --stroke-md: 1.5px;
   --stroke-lg: 2px;
-  --stroke-state: 3px;      /* leading edge of selected, error and maintenance */
+  --stroke-state: 3px;      /* the holder: what is selected, wrong or in maintenance rests in it */
 
 
   --ease-engineered: cubic-bezier(0.2, 0.8, 0.2, 1);

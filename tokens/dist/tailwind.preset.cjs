@@ -322,3 +322,34 @@ module.exports = {
     }
   }
 };
+
+// The holder (see The Holder in realis-aero.md): held on a card, held-close on a low control or a plate, and its
+// colour, holder-state-warning-mark and the like. It is drawn by ::before, outside the content, so nothing moves.
+const HOLDER = {
+  "state-live-mark": "var(--state-live-mark)",
+  "state-success-mark": "var(--state-success-mark)",
+  "state-warning-mark": "var(--state-warning-mark)",
+  "state-error-mark": "var(--state-error-mark)",
+  "state-maintenance-mark": "var(--state-maintenance-mark)",
+  "state-info-mark": "var(--state-info-mark)",
+  "state-neutral-mark": "var(--state-neutral-mark)",
+  "state-dirty-mark": "var(--state-dirty-mark)",
+  "selected-edge": "var(--color-selected-edge)",
+  "rail-accent": "var(--color-rail-accent)"
+};
+const holder = (out, tall, foot, round) => ({
+  position: 'relative',
+  '&::before': {
+    content: '""', position: 'absolute', boxSizing: 'border-box', pointerEvents: 'none',
+    insetBlockEnd: `calc(-1 * (${out} + var(--stroke-sm)))`, insetInlineStart: `calc(-1 * (${out} + var(--stroke-sm)))`,
+    blockSize: tall, inlineSize: foot, borderWidth: '0', borderStyle: 'solid', borderColor: 'var(--holder, var(--color-selected-edge))',
+    borderBlockEndWidth: 'var(--stroke-state)', borderInlineStartWidth: 'var(--stroke-state)', borderEndStartRadius: round,
+  },
+});
+module.exports.plugins = [function ({ addUtilities, matchUtilities }) {
+  addUtilities({
+    '.held': holder('5px', 'min(62%, 104px)', 'min(40%, 52px)', 'calc(var(--radius-lg) + 4px)'),
+    '.held-close': holder('0px', '70%', '20px', 'var(--radius-sm)'),
+  });
+  matchUtilities({ holder: value => ({ '--holder': value }) }, { values: HOLDER });
+}];

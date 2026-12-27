@@ -32,7 +32,7 @@
       var d = data(i), st = STATES[d.state], sel = selected[i] ? ' class="is-selected" aria-selected="true"' : ' aria-selected="false"';
       var tab = function (c) { return cur.r === i && cur.c === c ? '0' : '-1'; };
       html += '<tr role="row" aria-rowindex="' + (i + 2) + '" data-i="' + i + '"' + sel + '>'
-        + '<td role="gridcell" aria-colindex="1" class="key" data-c="0" data-state="' + d.state + '" tabindex="' + tab(0) + '"><span class="key__inner"><span class="slot">' + (st[1] ? '<svg class="mark" aria-hidden="true"><use href="#m-' + st[1] + '"/></svg>' : '') + '</span><span>' + d.id + '</span></span></td>'
+        + '<td role="gridcell" aria-colindex="1" class="key" data-c="0" data-state="' + d.state + '" tabindex="' + tab(0) + '"><span class="key__inner"><span class="tick" aria-hidden="true"></span><span class="slot">' + (st[1] ? '<svg class="mark" aria-hidden="true"><use href="#m-' + st[1] + '"/></svg>' : '') + '</span><span>' + d.id + '</span></span></td>'
         + '<td role="gridcell" aria-colindex="2" data-c="1" tabindex="' + tab(1) + '">' + d.site + '</td>'
         + '<td role="gridcell" aria-colindex="3" class="num group" data-c="2" tabindex="' + tab(2) + '"><bdi>' + d.kw + '</bdi></td>'
         + '<td role="gridcell" aria-colindex="4" class="group" data-c="3" data-state="' + d.state + '" tabindex="' + tab(3) + '"><span class="state-label">' + st[0] + '</span></td></tr>';
@@ -53,6 +53,7 @@
     $('big-counts').textContent = 'Rows ' + top.toLocaleString('en') + '–' + bottom.toLocaleString('en') + ' of ' + N.toLocaleString('en') + ' · ' + rendered + ' in the page · ' + nSelected + ' selected';
     $('big-status').textContent = 'NAV · Row ' + (cur.r + 1).toLocaleString('en') + ' · ' + ['Reading', 'Site', 'Value kW', 'State'][cur.c];
   }
+  function toggle() { if (selected[cur.r]) { delete selected[cur.r]; nSelected--; } else { selected[cur.r] = true; nSelected++; } }
   function ensureVisible() {
     var h = rowH(), top = cur.r * h, bottom = (cur.r + 1) * h, view = wrap.clientHeight - headH();
     if (top < wrap.scrollTop) wrap.scrollTop = top; else if (bottom > wrap.scrollTop + view) wrap.scrollTop = bottom - view;
@@ -72,11 +73,11 @@
     else if (k === 'End') go(ev.ctrlKey ? N - 1 : cur.r, COLS - 1);
     else if (k === 'PageDown') go(cur.r + page, cur.c);
     else if (k === 'PageUp') go(cur.r - page, cur.c);
-    else if (k === ' ') { if (selected[cur.r]) { delete selected[cur.r]; nSelected--; } else { selected[cur.r] = true; nSelected++; } render(true); var el = cell(cur.r, cur.c); if (el) el.focus({ preventScroll: true }); }
+    else if (k === ' ') { toggle(); render(true); var el = cell(cur.r, cur.c); if (el) el.focus({ preventScroll: true }); }
     else return;
     ev.preventDefault();
   });
-  tbl.addEventListener('click', function (ev) { var td = ev.target.closest('td[data-c]'); if (td) { cur = { r: +td.parentElement.dataset.i, c: +td.dataset.c }; render(true); cell(cur.r, cur.c).focus({ preventScroll: true }); } });
+  tbl.addEventListener('click', function (ev) { var td = ev.target.closest('td[data-c]'); if (td) { cur = { r: +td.parentElement.dataset.i, c: +td.dataset.c }; if (ev.target.closest('.tick')) toggle(); render(true); cell(cur.r, cur.c).focus({ preventScroll: true }); } });
   wrap.addEventListener('scroll', function () { render(false); });
   render(true);
 })();

@@ -1,7 +1,7 @@
 ---
 title: "Color"
 description: "Every colour is a token with one job: families have meanings, accents are never text, and no state relies on colour alone."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -48,7 +48,7 @@ Components use semantic tokens only (see [How it works](../get-started/how-it-wo
 | The primary action | `action-primary` | `--color-action-primary` |
 | A destructive action | `action-danger` | `--color-action-danger` |
 | The focus ring | `focus-ring` | `--color-focus-ring` |
-| The leading bar of a selected item | `selected-edge` | `--color-selected-edge` |
+| The holder of a selected item, and the tick of a selected row | `selected-edge` | `--color-selected-edge` |
 | A state's icon or edge | `state-warning-mark` | `--state-warning-mark` |
 | A state's label | `state-warning-text` | `--state-warning-text` |
 | A fill behind a state's label | `state-warning-tint` | `--state-warning-tint` |

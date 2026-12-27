@@ -47,7 +47,7 @@ h3 { font-size: var(--text-body-md); font-weight: 560; }
 .rail__section { color: var(--color-rail-muted); font-size: var(--text-caption); letter-spacing: 0.06em; text-transform: uppercase; padding: var(--space-4) var(--space-3) var(--space-2); border-top: 1px solid var(--color-rail-divider); }
 .rail a { display: flex; align-items: center; min-height: var(--density-row-h); padding: 0 var(--space-3); border-radius: var(--radius-sm); color: inherit; text-decoration: none; font-size: var(--text-body-sm); }
 .rail a:hover { background: var(--color-rail-hover); }
-.rail a[aria-current] { background: var(--color-rail-active); color: var(--color-rail-text-strong); font-weight: 560; border-inline-start: var(--stroke-state) solid var(--color-rail-accent); padding-inline-start: calc(var(--space-3) - var(--stroke-state)); }
+.rail a[aria-current] { background: var(--color-rail-active); color: var(--color-rail-text-strong); font-weight: 560; }
 
 .canvas { padding: var(--space-6); display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); justify-content: space-between; }
@@ -74,8 +74,6 @@ h3 { font-size: var(--text-body-md); font-weight: 560; }
 
 /* State edges are real borders, present only where the state is, so they
  * survive forced colors and never appear on a card that has no state. */
-.metric[data-state="degraded"],
-.metric[data-state="maintenance"] { border-inline-start: var(--stroke-state) solid var(--s-mark); padding-inline-start: calc(var(--space-4) - var(--stroke-state) + var(--stroke-sm)); }
 .metric[data-state="stale"] { border-style: dashed; border-color: var(--color-border-control); }
 .metric[data-state="uncertain"] { border-style: dotted; border-color: var(--color-border-control); border-width: var(--stroke-lg); padding: calc(var(--space-4) - var(--stroke-sm)); }
 .metric[data-state="offline"] { background: var(--color-surface-inset); box-shadow: none; }
@@ -106,7 +104,6 @@ h3 { font-size: var(--text-body-md); font-weight: 560; }
 .field__message { display: flex; align-items: flex-start; gap: 6px; font-size: var(--text-caption); color: var(--s-text, var(--color-text-muted)); }
 .field[data-state="error"] .field__control,
 .field[data-state="warning"] .field__control { border-color: var(--s-mark); }
-.field[data-state="error"] .field__control { border-inline-start-width: var(--stroke-state); }
 .field[data-state="disabled"] .field__control { background: var(--color-disabled-fill); border-color: var(--color-border-card); color: var(--color-disabled-text); }
 .field[data-state="readonly"] .field__control { border-color: transparent; background: transparent; }
 .field[data-state="readonly"] input { padding-inline-start: 0; }
@@ -130,8 +127,8 @@ h3 { font-size: var(--text-body-md); font-weight: 560; }
 .list__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: var(--density-row-h); padding: var(--density-gap-intra) var(--space-4); border-top: var(--stroke-sm) solid var(--color-border-subtle); font-size: var(--text-body-sm); cursor: default; }
 .list__item:first-child { border-top: none; }
 .list__item:hover, .list__item.is-hover { background: var(--color-surface-hover); }
-/* Selected: fill plus a leading bar, and muted text re-points so it stays AA. */
-.list__item[aria-selected="true"] { background: var(--c-row-selected-bg); border-inline-start: var(--stroke-state) solid var(--c-row-selected-edge); padding-inline-start: calc(var(--space-4) - var(--stroke-state)); --color-text-muted: var(--color-text-muted-on-selected); }
+/* Selected: a fill and the holder, and muted text re-points so it stays AA. */
+.list__item[aria-selected="true"] { background: var(--c-row-selected-bg); --color-text-muted: var(--color-text-muted-on-selected); }
 .list__item[aria-selected="true"]:focus-visible { outline-color: var(--color-focus-ring-on-selected); outline-offset: -2px; }
 .list__item:focus-visible { outline-offset: -2px; }
 
@@ -164,7 +161,11 @@ bdi { unicode-bidi: isolate; }
 .table th[aria-sort="descending"]::after { border-top: 6px solid currentColor; }
 .table tbody tr:hover td { background: var(--color-surface-hover); }
 .table tbody tr[aria-selected="true"] td { background: var(--c-row-selected-bg); --color-text-muted: var(--color-text-muted-on-selected); }
-.table tbody tr[aria-selected="true"] .key { border-inline-start: var(--stroke-state) solid var(--c-row-selected-edge); padding-inline-start: calc(var(--density-pad-x) - var(--stroke-state)); }
+/* Rows are chosen several at a time, so each has a box with a tick, not a holder. */
+.table .tick { position: relative; flex: none; box-sizing: border-box; width: 16px; height: 16px; border: var(--stroke-md) solid var(--color-border-control); border-radius: var(--radius-xs); background: var(--color-surface); cursor: pointer; }
+.table .tick::before { content: ""; position: absolute; inset: -6px; }
+.table tr[aria-selected="true"] .tick { border-color: var(--c-row-selected-edge); }
+.table tr[aria-selected="true"] .tick::after { content: ""; position: absolute; inset: 0 3px 3px; margin: auto; width: 4px; height: 8px; border: solid var(--c-row-selected-edge); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 /* Editable cells are told apart by structure: inset fill with a control edge. */
 .table td[data-editable] { padding: 0 var(--density-gap-intra); }
 .table .cell-edit { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: calc(var(--density-row-h) - 8px); min-height: 24px; padding: 0 var(--space-2); border: var(--stroke-sm) solid var(--color-border-control); border-radius: var(--radius-xs); background: var(--color-surface); }
@@ -205,7 +206,7 @@ bdi { unicode-bidi: isolate; }
 .applybar { display: flex; flex-wrap: wrap; gap: var(--density-gap-intra) var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); background: var(--color-surface-inset); border-top: var(--stroke-sm) solid var(--color-border-card); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .applybar__counts { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-inline-end: auto; }
 .history { display: grid; gap: 2px; font-size: var(--text-caption); color: var(--color-text-secondary); margin: 0; padding: 0; list-style: none; }
-.conflict { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-3); border: var(--stroke-sm) solid var(--state-warning-mark); border-inline-start-width: var(--stroke-state); border-radius: var(--radius-sm); font-size: var(--text-body-sm); }
+.conflict { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-3); border: var(--stroke-sm) solid var(--state-warning-mark); border-radius: var(--radius-sm); font-size: var(--text-body-sm); }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -262,12 +263,13 @@ bdi { unicode-bidi: isolate; }
   .btn--primary, .btn--danger { border: var(--stroke-state) solid ButtonText; background: ButtonFace; }
   .btn[aria-disabled="true"] { border: var(--stroke-sm) dashed GrayText; }
   /* Highlight replaces the fill, so everything inside takes HighlightText. */
-  .list__item[aria-selected="true"], .rail a[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-inline-start-color: HighlightText; }
+  .list__item[aria-selected="true"], .rail a[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .list__item[aria-selected="true"] :is(.state-label, .mark, .muted) { color: HighlightText; }
   .overlay-demo__scrim { display: none; }
   .atmosphere { border: var(--stroke-sm) solid CanvasText; }
   .table tbody tr[aria-selected="true"] td, .table td.in-range { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .table tbody tr[aria-selected="true"] :is(.state-label, .mark, .muted) { color: HighlightText; }
+  .table tr[aria-selected="true"] .tick { background: Highlight; border-color: HighlightText; } .table tr[aria-selected="true"] .tick::after { border-color: HighlightText; }
 }
 @media print {
   #large .big, #large .table-foot { display: none; }
