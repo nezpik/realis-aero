@@ -14,6 +14,8 @@ One change in both: **the holder** takes the place of the bold coloured bar on t
 - **The Tailwind preset** has `held`, `held-close` and `holder-*`. The Metric and Field pages use them, and the padding that made room for the bar is gone.
 - **Checks** measure the holder where it is drawn: its two borders, its colour and contrast, its side in right to left, forced colors and print, and that nothing moves when it arrives.
 
+**A correction to Realis Pale v0.5, made after it.** The Glimmer's light is `skyline` with `glow-sky`, as the specimen has always drawn it. The text named `glow-1`, which is lantern light and means the one thing to do next. The specimen's Glimmer now has the `xl` radius the text gives it. One check holds the specimen to both.
+
 ## Realis Pale v0.4
 
 Realis Pale has its own version. v0.4 changes its token file, specimen, checks and document, for [Realis UI](https://github.com/nezpik/realis-ui), which builds components on it. Realis Aero itself is unchanged.

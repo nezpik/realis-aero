@@ -1,6 +1,6 @@
 ---
 name: Realis Pale
-version: 0.4.0
+version: 0.5.0
 type: design-direction
 status: draft
 author: Naji Zouiti
@@ -752,7 +752,8 @@ there; it just stops moving.
 ### Glimmer (notification)
 - **Off by default.** No badges, no red dots, no sound, and nothing at all in the
   hours the person has marked as theirs unless they ask for it.
-- When allowed: a faint `glow-1` on the nav icon, one slow pulse, then rest. The
+- When allowed: a small `skyline` light with a faint `glow-sky` on the nav icon, one slow
+  pulse, then rest. It informs, so it is never `lantern`: that is the one thing to do next. The
   content appears in an `overcast` sheet, radius `xl`, sliding up over 400ms.
 - No Glimmer ever says "you're falling behind", nor counts days.
 

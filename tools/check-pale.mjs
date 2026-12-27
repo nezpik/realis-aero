@@ -319,7 +319,12 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   await page.locator('#keeplist li').first().getByRole('button', { name: /Forget/ }).click(); check(await page.locator('#keeplist li').count() === 2, 'a Keep can be forgotten');
   check(await page.evaluate(() => !/score|grade|mood|sentiment|streak|badge|xp\b|points|reading time|read count|views/i.test(document.body.innerText)), 'no score, grade, mood, streak, badge, points, read count or reading time anywhere on the page');
   check(!(await page.locator('#glimmer').isVisible()) && !(await page.isChecked('#glimmers')), 'Glimmers are off until the person allows one');
-  await page.check('#glimmers'); check(await page.locator('#glimmer').isVisible() && await page.locator('#glimmer .glimmer__dot').count() === 1, 'allowing Glimmers shows one quiet Glimmer, with no badge and no count');
+  await page.check('#glimmers'); check(await page.locator('#glimmer').isVisible() && await page.locator('#glimmer .glimmer__dot').count() === 1 && await page.locator('#glimmer').evaluate(e => {
+    // The light and the sheet are the ones section 10 names.
+    const probe = document.createElement('i'); probe.style.cssText = 'background:var(--rp-skyline);box-shadow:var(--rp-glow-sky);border-radius:var(--rp-radius-xl)'; document.body.append(probe);
+    const want = getComputedStyle(probe), dot = getComputedStyle(e.querySelector('.glimmer__dot')), same = dot.backgroundColor === want.backgroundColor && dot.boxShadow === want.boxShadow && getComputedStyle(e).borderTopLeftRadius === want.borderTopLeftRadius;
+    probe.remove(); return same;
+  }), 'allowing Glimmers shows one quiet Glimmer in sky light, with no badge and no count');
   check(requests.length === 0, 'nothing leaves the browser: no request to any server, a Keep\'s address included', requests.slice(0, 3).join(', '));
   await ctx.close();
 }
