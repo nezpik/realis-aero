@@ -19,11 +19,10 @@
 .line { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; height: 56px; border-bottom: var(--stroke-sm) solid var(--color-border-subtle); cursor: pointer; }
 .line:last-child { border-bottom: none; }
 .line:hover { background: var(--color-surface-hover); }
-.line[aria-selected="true"] { background: var(--color-surface-selected); border-inline-start: var(--stroke-state) solid var(--color-selected-edge); --color-text-muted: var(--color-text-muted-on-selected); }
+.line[aria-selected="true"] { background: var(--color-surface-selected); --color-text-muted: var(--color-text-muted-on-selected); }
 .line:focus-visible { outline: var(--stroke-lg) solid var(--color-focus-ring); outline-offset: -2px; }
 .line[aria-selected="true"]:focus-visible { outline-color: var(--color-focus-ring-on-selected); }
 .line__margin { display: grid; align-content: center; align-self: stretch; min-width: 0; padding: 0 var(--space-3) 0 var(--space-4); border-inline-end: var(--stroke-sm) solid var(--color-border-card); line-height: 1.25; }
-.line[aria-selected="true"] .line__margin { padding-inline-start: calc(var(--space-4) - var(--stroke-state)); }
 .line__asset { font-weight: 560; font-size: var(--text-body-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line__site { font-size: var(--text-caption); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line__body { display: grid; align-content: center; min-width: 0; padding: 0 var(--space-4); line-height: 1.3; }
@@ -86,7 +85,6 @@
 .cal__day[data-mark]::after { content: ""; position: absolute; inset-block-end: 4px; inset-inline-start: 50%; width: 5px; height: 5px; margin-inline-start: -2px; border-radius: 50%; background: var(--state-neutral-mark); }
 .composer__banner { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-6); font-size: var(--text-body-sm); background: var(--color-surface-selected); color: var(--color-text-primary); border-bottom: var(--stroke-sm) solid var(--color-border-card); }
 .composer__banner .btn { margin-inline-start: auto; }
-.composer__banner--error { border-inline-start: var(--stroke-state) solid var(--state-error-mark); }
 
 /* ---------- The Ruled Sheet ---------- */
 .lc-page { --line: 28px; --margin: 156px; flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-6) var(--space-12); }
@@ -95,9 +93,9 @@
 /* The margin rule runs down the whole sheet, through every part. */
 .part__label { padding: 0 var(--space-4) 0 var(--space-5); border-inline-end: var(--stroke-sm) solid var(--color-border-card); font: 560 var(--text-caption) / var(--line) var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); text-align: end; cursor: text; }
 .part__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 var(--space-8) var(--space-5) var(--space-5); }
-/* Focus is a 2px bar on the part's inner edge, drawn as a real border and taken out of the padding so the text does not move. */
+/* Focus is the standard ring on the writing itself, and the part's label turns blue. Nothing moves. */
 .part:focus-within .part__label { color: var(--state-info-text); }
-.part:focus-within .part__body { border-inline-start: var(--stroke-lg) solid var(--color-selected-edge); padding-inline-start: calc(var(--space-5) - var(--stroke-lg)); }
+:is(.ruled, .lecon, .family-title__input):focus-visible { outline: var(--stroke-lg) solid var(--color-focus-ring); outline-offset: 4px; border-radius: 2px; }
 .part--lecon .part__label { line-height: 40px; }
 .lecon { width: 100%; height: 40px; border: none; border-bottom: var(--stroke-sm) solid var(--color-border-control); outline: none; background: transparent; font: 520 var(--text-body-lg) / 1.3 var(--font-sans); color: var(--color-text-primary); }
 .lecon:focus { border-bottom-color: var(--color-selected-edge); }
@@ -111,11 +109,9 @@
 .ruled[data-lines="4"] { min-height: calc(var(--line) * 4); }
 .ruled::placeholder, .lecon::placeholder, .family-title__input::placeholder { font-style: italic; color: var(--color-text-muted); opacity: 1; }
 .format-picks { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 3px; }
-/* The one highlighted part: the one its audience reads first. A real border, so it survives forced colors. */
-.part--highlight .part__body { margin: 0 var(--space-6) var(--space-5) var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3) calc(var(--space-4) - var(--stroke-state)); border-radius: var(--radius-sm); background: var(--color-surface-inset); border-inline-start: var(--stroke-state) solid var(--color-selected-edge); }
+/* The one highlighted part: the one its audience reads first. It rests in the holder (holder.css). */
+.part--highlight .part__body { margin: 0 var(--space-6) var(--space-5) var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-surface-inset); }
 .part--highlight .part__label { color: var(--state-info-text); line-height: 1.35; padding-top: var(--space-2); white-space: normal; }
-/* The highlighted part already has its bar; focus there is the standard ring. */
-.part--highlight:focus-within .part__body { border-inline-start: var(--stroke-state) solid var(--color-selected-edge); padding-inline-start: calc(var(--space-4) - var(--stroke-state)); outline: var(--stroke-lg) solid var(--color-focus-ring); outline-offset: -2px; }
 .part--file .part__body { padding-bottom: var(--space-2); }
 .error { font-size: var(--text-caption); color: var(--color-danger-text); }
 .counter { align-self: flex-end; font-size: var(--text-caption); color: var(--color-text-muted); }
@@ -157,7 +153,7 @@
   .ps-printed { font-size: 8.5pt; color: #444; margin: 0; }
 }
 @media (forced-colors: active) {
-  .line[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-inline-start-color: HighlightText; }
+  .line[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .line[aria-selected="true"] :is(.line__site, .line__meta, .chip) { color: HighlightText; }
   .pill[aria-selected="true"], .pick[aria-pressed="true"], .cal__day[aria-pressed="true"], .segmented button[aria-checked="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

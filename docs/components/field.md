@@ -1,7 +1,7 @@
 ---
 title: "Field"
 description: "A field has a visible label, a control at the density's height, a fixed unit and a message that says how to fix it, in eight built states."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -18,7 +18,7 @@ The rules are in the spec, under [Forms & Inputs](../../realis-aero.md#forms--in
 |---|---|---|
 | **Rest** | The field is editable and has a value. The message gives the range or the format. | Built |
 | **Placeholder** | The field is empty. The placeholder is an example in italics, never the label. | Built |
-| **Error** | The value is refused. A coral control edge with a 3px leading edge, a mark, and a message that says how to correct it. | Built |
+| **Error** | The value is refused. A coral control edge resting in a coral [holder](../../realis-aero.md#the-holder), a mark, and a message that says how to correct it. | Built |
 | **Warning** | The value is allowed but worth a second look. A solar edge, a mark and a message. | Built |
 | **Unsaved** | The value changed. An ink dot after the label, and "Unsaved · was …" under the field. | Built |
 | **Queued** | The change waits for the network. The dot, a mark and "Queued · syncs when the network returns". | Built |
@@ -56,7 +56,7 @@ The preset exports semantic tokens, so in Tailwind the field is built from these
 | Message | `--text-caption` | `text-caption` |
 | Error edge | `--state-error-mark` | `border-state-error-mark` |
 | Error text | `--state-error-text` | `text-state-error-text` |
-| Leading edge width | `--stroke-state` | `border-s-state` |
+| Holder stroke | `--stroke-state` | `held-close` |
 | Disabled fill | `--color-disabled-fill` | `bg-disabled-fill` |
 | Disabled text | `--color-disabled-text` | `text-disabled-text` |
 | Focus ring | `--color-focus-ring` | `outline-focus-ring` |
@@ -81,7 +81,7 @@ The other states change the classes below. A mark in the message is the state's 
 | State | Control removes | Control adds | Input adds | Message colour | Mark |
 |---|---|---|---|---|---|
 | Rest | — | — | — | `text-ink-muted` | — |
-| Error | `border-edge-control` | `border-state-error-mark border-s-state` | — | `text-state-error-text` | `error` |
+| Error | `border-edge-control` | `border-state-error-mark held-close holder-state-error-mark` | — | `text-state-error-text` | `error` |
 | Warning | `border-edge-control` | `border-state-warning-mark` | — | `text-state-warning-text` | `warning` |
 | Disabled | `border-edge-control bg-surface` | `bg-disabled-fill border-edge-card text-disabled-text` | — | `text-ink-muted` | — |
 | Read-only | `border-edge-control bg-surface` | `border-transparent bg-transparent` | `ps-0` | `text-ink-muted` | — |
@@ -91,13 +91,13 @@ Unsaved and Queued add a mark to the label and change the message; they are not 
 ## Accessibility
 
 - **The label is always visible and tied to the control** with `for`. A placeholder is an example, in italics and the muted colour, and never the name. A read-only value is named by its caption.
-- **An invalid field says so and says why.** Set `aria-invalid="true"` and tie the message with `aria-describedby`. The message gives the fix ("Above the pump maximum of 400 L/min. Enter 400 or less."), and the error has a mark and a leading edge as well as its colour.
+- **An invalid field says so and says why.** Set `aria-invalid="true"` and tie the message with `aria-describedby`. The message gives the fix ("Above the pump maximum of 400 L/min. Enter 400 or less."), and the error has a mark and a holder as well as its colour.
 - **A warning is allowed.** It has its own mark and text, and the value is kept.
 - **Disabled stays focusable.** Use `aria-disabled="true"` with `readonly`, not the `disabled` attribute, and give the reason as the description. The fill is neutral, never reduced opacity.
 - **Focus is a 2px solar ring** with a 2px offset on the control, never a glow alone, and never removed.
 - **A number field says its unit** in a fixed label beside the value, and uses `inputmode="decimal"`.
-- **Forced colors:** the error keeps its 3px leading edge as a border.
-- **Right to left:** the unit and the padding use logical utilities (`pe-pad`, `ps-0`, `border-s-state`).
+- **Forced colors:** the error keeps its holder, a 3px border.
+- **Right to left:** the unit and the padding use logical utilities (`pe-pad`, `ps-0`), and the holder follows the direction.
 - **Critical inputs** (automation, safety, energy, maintenance) require confirmation; see [Dialog](dialog.md).
 
 ## What is measured
@@ -108,7 +108,7 @@ Unsaved and Queued add a mark to the label and change the message; they are not 
 | Neighbouring fields keep a gap of at least 12px, whatever the length of their message | `npm run check:render` |
 | A disabled control is focusable, has a reason and is not faded | `npm run check:render` |
 | Error and warning each have a text label and a mark of at least 14px | `npm run check:render` |
-| The error field keeps its leading edge in forced colors | `npm run check:render` |
+| The error field keeps its holder in forced colors | `npm run check:render` |
 | In the writing workspace an invalid field is `aria-invalid`, described by its error, and its edge turns coral | `npm run check:render` |
 | Painted text, including each field's message, reaches its contrast target in light, dark and outdoor | `npm run check:render` |
 | Each state in the table is computed the same as the specimen's field, and so is the focus ring, in light, dark and outdoor | `npm run check:docs` |

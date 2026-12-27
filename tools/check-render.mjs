@@ -81,6 +81,28 @@ function measureText() {
   return out;
 }
 
+// The holder: read where it is drawn, against what it stands on, and proof that nothing uses a bar down one side instead.
+async function holders(page, min, atLeast) {
+  const h = await page.evaluate(() => {
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] ?? 1]; };
+    const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const ground = el => { const under = []; for (let n = el; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c[3] > 0) under.push(c); if (c[3] === 1) break; } let b = under.pop() ?? [255, 255, 255, 1]; while (under.length) { const t = under.pop(); b = [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1); } return b; };
+    const held = [], bars = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const c = getComputedStyle(el); if (!el.getClientRects().length) continue;
+      if (parseFloat(c.borderInlineStartWidth) >= 2 && parseFloat(c.borderInlineStartWidth) > parseFloat(c.borderInlineEndWidth)) bars.push(el.className);
+      const b = getComputedStyle(el, '::before'); if (b.content === 'none' || b.borderInlineStartStyle !== 'solid' || parseFloat(b.borderInlineStartWidth) !== 3) continue;
+      const outside = parseFloat(b.insetInlineStart) < -4, glass = !!el.closest('.glass');
+      held.push({ what: el.className || el.tagName, foot: parseFloat(b.borderBlockEndWidth), contrast: glass ? 99 : ratio(parse(b.borderInlineStartColor), ground(outside ? el.parentElement : el)) });
+    }
+    return { held, bars };
+  });
+  check(h.held.length >= atLeast && h.held.every(x => x.foot === 3), `at least ${atLeast} things rest in a holder, each with an upright and a foot`, JSON.stringify(h.held));
+  check(h.held.every(x => x.contrast >= min), `every holder reaches ${min}:1 against what it stands on`, h.held.map(x => `${x.what} ${x.contrast.toFixed(2)}`).join(', '));
+  check(h.bars.length === 0, 'nothing has a bold bar down one side', h.bars.join(', '));
+}
+
 for (const theme of THEMES) {
   console.log(`\n${theme}`);
   const page = await open(`?theme=${theme}`);
@@ -154,13 +176,20 @@ for (const theme of THEMES) {
   check(sub.bg === sub.exp.bg && sub.btn === sub.exp.btn, 'a data-theme subtree resolves its own tokens', JSON.stringify(sub));
   check(sub.bg === 'rgb(13, 47, 69)', 'the dark subtree uses the dark card tone', sub.bg);
 
-  // Selected rows re-point muted text and keep a real leading bar.
+  // The selected item rests in the holder and re-points muted text.
   const sel = await page.evaluate(() => {
-    const row = document.getElementById('selected-row'), cs = getComputedStyle(row);
-    return { edge: parseFloat(cs.borderInlineStartWidth), style: cs.borderInlineStartStyle, bg: cs.backgroundColor, other: getComputedStyle(row.previousElementSibling).borderInlineStartWidth };
+    const row = document.getElementById('selected-row'), cs = getComputedStyle(row), h = getComputedStyle(row, '::before');
+    return { edge: parseFloat(h.borderInlineStartWidth), foot: parseFloat(h.borderBlockEndWidth), style: h.borderInlineStartStyle, own: cs.borderInlineStartWidth, bg: cs.backgroundColor, other: getComputedStyle(row.previousElementSibling, '::before').content };
   });
-  check(sel.edge === 3 && sel.style === 'solid', 'selected row has a 3px leading bar', JSON.stringify(sel));
-  check(parseFloat(sel.other) === 0, 'rows without the state reserve no edge', sel.other);
+  check(sel.edge === 3 && sel.foot === 3 && sel.style === 'solid' && sel.own === '0px', 'the selected item rests in the holder: an upright and a foot of 3px, and no bar of its own', JSON.stringify(sel));
+  check(sel.other === 'none', 'items without the state have no holder', sel.other);
+  await holders(page, theme === 'outdoor' ? 4.5 : 3, 5);
+
+  const arrives = await page.evaluate(() => {
+    const card = document.querySelector('.metric[data-state="success"]'), where = () => [card, ...card.querySelectorAll('*')].map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].join(); }).join('|');
+    const before = where(); card.dataset.state = 'degraded'; const held = getComputedStyle(card, '::before').content !== 'none', after = where(); card.dataset.state = 'success'; return { held, same: before === after };
+  });
+  check(arrives.held && arrives.same, 'nothing in a card moves when the holder arrives', JSON.stringify(arrives));
 
   // Neighbouring fields keep their gap, whatever their message length.
   const gaps = await page.evaluate(() => {
@@ -280,6 +309,13 @@ console.log('table keyboard');
   check(s.say.startsWith('Not applied') && s.counts.includes('1 unsaved'), 'an invalid value is refused with a reason and nothing changes', JSON.stringify([s.say, s.counts]));
   // Tab leaves the grid.
   s = await press('Tab'); check(!s.inGrid, 'Tab leaves the grid', s.tag);
+  // Rows are chosen several at a time: a box with a tick on each, by pointer as by Space.
+  const ticks = () => page.evaluate(() => ['#assets', '#big-table, .big-table'].map(t => [...document.querySelector(t).querySelectorAll('tr[data-id], tr[data-i]')].map(r => [r.getAttribute('aria-selected') === 'true', getComputedStyle(r.querySelector('.tick'), '::after').content !== 'none'])));
+  const chosen = async () => (await ticks()).map(t => t.filter(r => r[0]).length).join();
+  const first = await chosen(); await page.locator('#assets tbody .tick').first().click(); await page.locator('.big-table .tick').first().click(); await page.locator('.big-table .tick').nth(1).click();
+  const more = await chosen(), all = await ticks();
+  check(first === '1,0' && more === '2,2' && all.flat().every(([sel, tick]) => sel === tick), 'a press on the box selects its row, in both tables, and exactly the selected rows have a tick', `${first} ${more}`);
+  await page.locator('#assets tbody .tick').first().click(); check(await chosen() === '1,2', 'and a second press lets it go', await chosen());
   // The key column stays in view when the table scrolls sideways.
   const frozen = await page.evaluate(() => { const w = document.querySelector('.table-wrap'); w.style.width = '480px'; w.scrollLeft = 200; const k = document.querySelector('#assets tbody .key').getBoundingClientRect(), b = w.getBoundingClientRect(); return Math.round(k.left - b.left); });
   check(frozen === 0, 'the key column stays frozen on horizontal scroll', String(frozen));
@@ -526,17 +562,17 @@ console.log('right to left');
 {
   const page = await open('?theme=light&dir=rtl');
   const r = await page.evaluate(() => {
-    const cs = s => getComputedStyle(document.querySelector(s)), box = s => document.querySelector(s).getBoundingClientRect();
+    const cs = s => getComputedStyle(document.querySelector(s)), held = s => getComputedStyle(document.querySelector(s), '::before'), box = s => document.querySelector(s).getBoundingClientRect();
     return {
-      railRight: box('.rail').right >= innerWidth - 1, barRight: parseFloat(cs('#selected-row').borderRightWidth), barLeft: parseFloat(cs('#selected-row').borderLeftWidth),
-      edgeRight: parseFloat(cs('.metric[data-state="maintenance"]').borderRightWidth), errRight: parseFloat(cs('.field[data-state="error"] .field__control').borderRightWidth),
+      railRight: box('.rail').right >= innerWidth - 1, barRight: parseFloat(held('#selected-row').borderRightWidth), barLeft: parseFloat(held('#selected-row').borderLeftWidth),
+      edgeRight: parseFloat(held('.metric[data-state="maintenance"]').borderRightWidth), errRight: parseFloat(held('.field[data-state="error"] .field__control').borderRightWidth),
       keyRight: Math.round(box('.table-wrap').right - box('#assets tbody .key').right), numAlign: cs('#assets td.num').textAlign,
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     };
   });
   check(r.railRight, 'the rail moves to the right');
-  check(r.barRight === 3 && r.barLeft === 0, 'the selection bar moves to the right edge', JSON.stringify(r));
-  check(r.edgeRight === 3 && r.errRight === 3, 'state edges move to the right edge', JSON.stringify(r));
+  check(r.barRight === 3 && r.barLeft === 0, 'the holder of the selected item stands on the right', JSON.stringify(r));
+  check(r.edgeRight === 3 && r.errRight === 3, 'and so do the holders of a card and a field', JSON.stringify(r));
   check(r.keyRight === 0, 'the key column sits at the right of the table', String(r.keyRight));
   check(r.numAlign === 'end', 'numbers stay aligned to the end of the cell', r.numAlign);
   // Numbers and dates are isolated, so a minus sign stays on the left of its digits and dates keep their order.
@@ -761,8 +797,9 @@ console.log('ruled sheet');
         label: { size: cs(labels[1], 'fontSize'), weight: cs(labels[1], 'fontWeight'), tracking: cs(labels[1], 'letterSpacing'), transform: cs(labels[1], 'textTransform'), align: cs(labels[1], 'textAlign') },
         ruled: rt.map(t => ({ font: cs(t, 'fontSize'), line: cs(t, 'lineHeight'), size: cs(t, 'backgroundSize'), attach: cs(t, 'backgroundAttachment'), image: cs(t, 'backgroundImage').includes('linear-gradient'), border: cs(t, 'borderTopWidth'), pad: cs(t, 'paddingTop'), overflow: cs(t, 'overflow'), h: Math.round(t.getBoundingClientRect().height) })),
         head: { size: cs(document.getElementById('sh-subject'), 'fontSize'), weight: cs(document.getElementById('sh-subject'), 'fontWeight'), under: cs(document.getElementById('sh-subject'), 'borderBottomWidth') + ' ' + cs(document.getElementById('sh-subject'), 'borderBottomStyle'), box: cs(document.getElementById('sh-subject'), 'borderTopWidth') },
-        hl: [...sheet.querySelectorAll('.part--highlight')].map(h => { const b = h.querySelector('.part__body'); return { bg: cs(b, 'backgroundColor'), bar: cs(b, 'borderInlineStartWidth') + ' ' + cs(b, 'borderInlineStartStyle'), shadow: cs(b, 'boxShadow') }; }), inset: getComputedStyle(document.documentElement).getPropertyValue('--color-surface-inset') };
+        hl: [...sheet.querySelectorAll('.part--highlight')].map(h => { const b = h.querySelector('.part__body'); return { bg: cs(b, 'backgroundColor'), bar: cs(b, 'borderInlineStartWidth', '::before') + ' ' + cs(b, 'borderBlockEndWidth', '::before') + ' ' + cs(b, 'borderInlineStartStyle', '::before'), shadow: cs(b, 'boxShadow') }; }), inset: getComputedStyle(document.documentElement).getPropertyValue('--color-surface-inset') };
     });
+    await holders(p, 3, 2);
     check(g.sheetW === 900 && Math.abs(g.leftSpace - g.rightSpace) < 1, 'sheet: 900px wide and centred', JSON.stringify([g.sheetW, g.leftSpace, g.rightSpace]));
     check(g.bg === 'rgb(255, 254, 250)' && g.border === 'rgb(217, 205, 182)' && g.radius === '12px' && g.shadow, 'sheet: the white L2 surface with the card hairline, radius-md and a shadow', JSON.stringify([g.bg, g.border, g.radius, g.shadow]));
     check(g.cols.startsWith('156px'), 'margin: 156px wide', g.cols);
@@ -773,7 +810,7 @@ console.log('ruled sheet');
     check(g.ruled.every(r => r.font === '15px' && r.line === '28px' && r.size.endsWith('28px') && r.attach === 'local' && r.image && r.border === '0px' && r.pad === '0px'), 'writing text: 15px on a 28px line, no box, ruled lines behind it that scroll with it', JSON.stringify(g.ruled[0]));
     check(JSON.stringify(g.ruled.map(r => r.h)) === JSON.stringify([84, 28, 112, 112, 84, 84]), 'minimum heights follow the expected length: 3 lines, 1 line, 4, 4, 3, 3', JSON.stringify(g.ruled.map(r => r.h)));
     check(g.head.size === '18px' && g.head.weight === '520' && g.head.under === '1px solid' && g.head.box === '0px', 'heading line: 18px, weight 520, a single 1px underline and no box', JSON.stringify(g.head));
-    check(g.hl.length === 1 && g.hl[0].bar === '3px solid' && g.hl[0].shadow === 'none' && g.hl[0].bg === 'rgb(242, 235, 221)', 'highlighted part: exactly one, on the inset tone, with a 3px bar drawn as a real border', JSON.stringify(g.hl));
+    check(g.hl.length === 1 && g.hl[0].bar === '3px 3px solid' && g.hl[0].shadow === 'none' && g.hl[0].bg === 'rgb(242, 235, 221)', 'highlighted part: exactly one, on the inset tone, resting in the holder', JSON.stringify(g.hl));
     await p.context().close();
   }
 
@@ -828,7 +865,7 @@ console.log('ruled sheet');
     await p.context().close();
   }
 
-  // ---- Focus: a 2px bar on the part's inner edge, drawn as a real border; the highlighted part gets the standard ring.
+  // ---- Focus: the standard ring on the writing itself; the highlighted part keeps its holder as well.
   for (const [name, q] of [['light', '?theme=light&open=1'], ['dark', '?theme=dark&open=1'], ['outdoor', '?theme=outdoor&open=1']]) {
     const p = await openSheet(q);
     const probe = async key => { return p.evaluate(k => {
@@ -836,27 +873,27 @@ console.log('ruled sheet');
       const before = t.getBoundingClientRect().left; t.focus(); const after = t.getBoundingClientRect().left;
       const parse = c => c.match(/[\d.]+/g).map(Number), lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
       const ratio = (a, b) => (Math.max(L(a), L(b)) + 0.05) / (Math.min(L(a), L(b)) + 0.05), sheetBg = parse(cs(document.getElementById('sheet')).backgroundColor), insetBg = parse(cs(body).backgroundColor);
-      const bar = parse(cs(body).borderInlineStartColor);
+      const ring = cs(t), hold = getComputedStyle(body, '::before');
       const labelContrast = ratio(parse(cs(label).color), sheetBg);
-      return { labelContrast, moved: Math.abs(after - before), barW: cs(body).borderInlineStartWidth, barStyle: cs(body).borderInlineStartStyle, shadow: cs(body).boxShadow, label: cs(label).color, outline: cs(body).outlineWidth + ' ' + cs(body).outlineStyle, highlight: part.classList.contains('part--highlight'), contrast: ratio(bar, part.classList.contains('part--highlight') ? insetBg : sheetBg), info: getComputedStyle(document.documentElement).getPropertyValue('--state-info-text') };
+      return { labelContrast, moved: Math.abs(after - before), edge: cs(body).borderInlineStartWidth, shadow: ring.boxShadow, label: cs(label).color, outline: ring.outlineWidth + ' ' + ring.outlineStyle, holder: hold.content === 'none' ? 'none' : hold.borderInlineStartWidth + ' ' + hold.borderInlineStartStyle, holderContrast: hold.content === 'none' ? 99 : ratio(parse(hold.borderInlineStartColor), sheetBg), highlight: part.classList.contains('part--highlight'), contrast: ratio(parse(ring.outlineColor), part.classList.contains('part--highlight') ? insetBg : sheetBg), info: getComputedStyle(document.documentElement).getPropertyValue('--state-info-text') };
     }, key); };
     const rows = {}; for (const k of PARTS) rows[k] = await probe(k);
     const normal = PARTS.filter(k => k !== 'handover');
-    check(normal.every(k => rows[k].barW === '2px' && rows[k].barStyle === 'solid' && rows[k].shadow === 'none'), `${name}: focus draws a 2px solid bar as a border, not a shadow`, JSON.stringify(rows.findings));
-    check(normal.every(k => rows[k].moved < 0.5), `${name}: the text does not move when the bar appears`, normal.map(k => rows[k].moved).join(','));
-    check(Object.values(rows).every(r => r.contrast >= (name === 'outdoor' ? 4.5 : 3)), `${name}: the bar reaches ${name === 'outdoor' ? 4.5 : 3}:1 against what it sits on`, Object.values(rows).map(r => r.contrast.toFixed(2)).join(','));
+    check(normal.every(k => rows[k].outline === '2px solid' && rows[k].edge === '0px' && rows[k].shadow === 'none' && rows[k].holder === 'none'), `${name}: focus is the standard 2px ring, with no bar and no shadow`, JSON.stringify(rows.findings));
+    check(normal.every(k => rows[k].moved < 0.5), `${name}: the text does not move when the ring appears`, normal.map(k => rows[k].moved).join(','));
+    check(Object.values(rows).every(r => r.contrast >= (name === 'outdoor' ? 4.5 : 3)), `${name}: the ring reaches ${name === 'outdoor' ? 4.5 : 3}:1 against what it sits on`, Object.values(rows).map(r => r.contrast.toFixed(2)).join(','));
     check(Object.values(rows).every(r => r.labelContrast >= (name === 'outdoor' ? 7 : 4.5)), `${name}: the focused label's own colour reaches ${name === 'outdoor' ? 7 : 4.5}:1 on the sheet`, Object.values(rows).map(r => r.labelContrast.toFixed(2)).join(','));
-    check(rows.handover.barW === '3px' && rows.handover.outline === '2px solid' && rows.handover.shadow === 'none', `${name}: the highlighted part keeps its 3px bar and gets the standard 2px ring when focused`, JSON.stringify(rows.handover));
+    check(rows.handover.holder === '3px solid' && rows.handover.holderContrast >= (name === 'outdoor' ? 4.5 : 3) && rows.handover.outline === '2px solid' && rows.handover.shadow === 'none', `${name}: the highlighted part keeps its holder, at ${name === 'outdoor' ? 4.5 : 3}:1, and gets the same ring when focused`, JSON.stringify(rows.handover));
     check(rows.findings.label !== (await p.evaluate(() => { document.getElementById('sh-subject').focus(); return getComputedStyle(document.querySelector('#sh-findings').closest('.part').querySelector('.part__label')).color; })), `${name}: the focused part's label changes colour too, so focus is shape and colour`);
     await p.context().close();
   }
   {
     const p = await openSheet('?theme=light&open=1', { forcedColors: 'active' });
-    const f = await p.evaluate(() => { const out = {}; for (const k of ['findings', 'handover', 'subject']) { const t = document.getElementById('sh-' + k), body = t.closest('.part').querySelector('.part__body'); t.focus(); const cs = getComputedStyle(body); out[k] = { bar: cs.borderInlineStartWidth + ' ' + cs.borderInlineStartStyle, outline: cs.outlineWidth + ' ' + cs.outlineStyle, color: cs.borderInlineStartColor }; } return out; });
-    check(f.findings.bar === '2px solid' && f.subject.bar === '2px solid', 'forced colors: the focus bar is a real border, so it is still drawn', JSON.stringify(f));
-    check(f.handover.bar === '3px solid' && f.handover.outline === '2px solid', 'forced colors: the highlighted part keeps its bar and its focus ring');
-    const hl = await p.evaluate(() => { const b = document.querySelector('.part--highlight .part__body'); return { bar: getComputedStyle(b).borderInlineStartWidth, style: getComputedStyle(b).borderInlineStartStyle }; });
-    check(hl.bar === '3px' && hl.style === 'solid', 'forced colors: the highlighted part is marked by its border when the tint is dropped', JSON.stringify(hl));
+    const f = await p.evaluate(() => { const out = {}; for (const k of ['findings', 'handover', 'subject']) { const t = document.getElementById('sh-' + k), body = t.closest('.part').querySelector('.part__body'); t.focus(); const cs = getComputedStyle(t), h = getComputedStyle(body, '::before'); out[k] = { holder: h.borderInlineStartWidth + ' ' + h.borderInlineStartStyle, outline: cs.outlineWidth + ' ' + cs.outlineStyle }; } return out; });
+    check(f.findings.outline === '2px solid' && f.subject.outline === '2px solid', 'forced colors: the focus ring is an outline, so it is still drawn', JSON.stringify(f));
+    check(f.handover.holder === '3px solid' && f.handover.outline === '2px solid', 'forced colors: the highlighted part keeps its holder and its focus ring');
+    const hl = await p.evaluate(() => { const b = document.querySelector('.part--highlight .part__body'); return { bar: getComputedStyle(b, '::before').borderInlineStartWidth, style: getComputedStyle(b, '::before').borderInlineStartStyle }; });
+    check(hl.bar === '3px' && hl.style === 'solid', 'forced colors: the highlighted part is marked by its holder when the tint is dropped', JSON.stringify(hl));
     await p.context().close();
   }
 
@@ -1021,9 +1058,9 @@ console.log('ruled sheet');
     await p.keyboard.press('End'); check(await p.evaluate(() => document.activeElement.dataset.id) === 'e5', 'reading: End goes to the last line'); await p.keyboard.press('Home'); check(await p.evaluate(() => document.activeElement.dataset.id) === 'e1', 'reading: Home goes to the first');
     const before = await p.evaluate(() => [...document.querySelectorAll('.line')].map(l => l.getBoundingClientRect().height));
     await p.keyboard.press('Enter');
-    const after = await p.evaluate(() => ({ h: [...document.querySelectorAll('.line')].map(l => l.getBoundingClientRect().height), sel: [...document.querySelectorAll('.line[aria-selected="true"]')].map(l => l.dataset.id), bar: getComputedStyle(document.querySelector('.line[aria-selected="true"]')).borderInlineStartWidth, pane: document.querySelector('#pane h3').textContent, dts: [...document.querySelectorAll('#pane dt')].map(d => d.textContent), dd: document.querySelector('#pane dd').textContent, focus: document.activeElement.dataset.id }));
+    const after = await p.evaluate(() => ({ h: [...document.querySelectorAll('.line')].map(l => l.getBoundingClientRect().height), sel: [...document.querySelectorAll('.line[aria-selected="true"]')].map(l => l.dataset.id), bar: getComputedStyle(document.querySelector('.line[aria-selected="true"]'), '::before').borderInlineStartWidth, pane: document.querySelector('#pane h3').textContent, dts: [...document.querySelectorAll('#pane dt')].map(d => d.textContent), dd: document.querySelector('#pane dd').textContent, focus: document.activeElement.dataset.id }));
     check(JSON.stringify(after.h) === JSON.stringify(before), 'reading: selecting a line never changes any line\'s height; the full text opens in the pane', `${before.join()} / ${after.h.join()}`);
-    check(after.sel.join() === 'e1' && after.bar === '3px' && after.pane === 'Filter change and thermal check' && after.focus === 'e1', 'reading: Enter selects one line, with the 3px bar, and keeps focus on it', JSON.stringify(after));
+    check(after.sel.join() === 'e1' && after.bar === '3px' && after.pane === 'Filter change and thermal check' && after.focus === 'e1', 'reading: Enter selects one line, which rests in the holder, and keeps focus on it', JSON.stringify(after));
     check(after.dts.join() === 'Objective,Type,Findings,Steps,Parts and tools,For the next shift', 'reading: the pane lists only the parts that were written, in order', JSON.stringify(after.dts));
     await p.click('.line[data-id="e3"]'); const e3 = await p.evaluate(() => [...document.querySelectorAll('#pane dt')].map(d => d.textContent));
     check(e3.join() === 'Objective,Type', 'reading: a sparse entry shows only what it has', JSON.stringify(e3));
@@ -1074,14 +1111,14 @@ console.log('ruled sheet');
   {
     const p = await openSheet('?theme=light&open=1&dir=rtl');
     await p.fill('#sh-findings', 'ملاحظات'); await p.focus('#sh-findings');
-    const r = await p.evaluate(() => { const part = document.getElementById('sh-findings').closest('.part'), label = part.querySelector('.part__label'), body = part.querySelector('.part__body'), cs = e => getComputedStyle(e), panel = document.getElementById('panel').getBoundingClientRect(); const hl = document.querySelector('.part--highlight .part__body'); return { labelRight: label.getBoundingClientRect().left > body.getBoundingClientRect().left, rule: cs(label).borderLeftWidth + '/' + cs(label).borderRightWidth, bar: cs(body).borderRightWidth + '/' + cs(body).borderLeftWidth, hl: cs(hl).borderRightWidth + '/' + cs(hl).borderLeftWidth, panelLeft: Math.round(panel.left), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, align: cs(label).textAlign, h: Math.round(document.getElementById('sh-findings').getBoundingClientRect().height) }; });
+    const r = await p.evaluate(() => { const part = document.getElementById('sh-findings').closest('.part'), label = part.querySelector('.part__label'), body = part.querySelector('.part__body'), cs = e => getComputedStyle(e), panel = document.getElementById('panel').getBoundingClientRect(); const hl = document.querySelector('.part--highlight .part__body'); return { labelRight: label.getBoundingClientRect().left > body.getBoundingClientRect().left, rule: cs(label).borderLeftWidth + '/' + cs(label).borderRightWidth, bar: cs(body).borderRightWidth + '/' + cs(body).borderLeftWidth, hl: getComputedStyle(hl, '::before').borderRightWidth + '/' + getComputedStyle(hl, '::before').borderLeftWidth, panelLeft: Math.round(panel.left), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, align: cs(label).textAlign, h: Math.round(document.getElementById('sh-findings').getBoundingClientRect().height) }; });
     check(r.labelRight && r.rule === '1px/0px', 'right to left: the margin moves to the right with its rule on the inner side', JSON.stringify(r));
-    check(r.bar === '2px/0px' && r.hl === '3px/0px', 'right to left: the focus bar and the highlight bar move to the right edge', JSON.stringify([r.bar, r.hl]));
+    check(r.bar === '0px/0px' && r.hl === '3px/0px', 'right to left: the holder of the highlighted part stands on the right, and focus adds no bar', JSON.stringify([r.bar, r.hl]));
     check(r.panelLeft === 0 && r.sideways <= 0, 'right to left: the panel opens from the left, the inline end, and nothing scrolls sideways', JSON.stringify([r.panelLeft, r.sideways]));
     await p.close();
     const q = await openSheet('?theme=light&dir=rtl'); await q.click('.line[data-id="e1"]');
-    const l = await q.evaluate(() => { const li = document.querySelector('.line[data-id="e1"]'), m = li.querySelector('.line__margin').getBoundingClientRect(), b = li.querySelector('.line__body').getBoundingClientRect(), cs = getComputedStyle(li); return { marginRight: m.left > b.left, bar: cs.borderRightWidth + '/' + cs.borderLeftWidth }; });
-    check(l.marginRight && l.bar === '3px/0px', 'right to left: a reading line puts its margin on the right and its selection bar on the right', JSON.stringify(l));
+    const l = await q.evaluate(() => { const li = document.querySelector('.line[data-id="e1"]'), m = li.querySelector('.line__margin').getBoundingClientRect(), b = li.querySelector('.line__body').getBoundingClientRect(), cs = getComputedStyle(li, '::before'); return { marginRight: m.left > b.left, bar: cs.borderRightWidth + '/' + cs.borderLeftWidth }; });
+    check(l.marginRight && l.bar === '3px/0px', 'right to left: a reading line puts its margin and its holder on the right', JSON.stringify(l));
     await q.context().close();
   }
   {
@@ -1174,8 +1211,8 @@ console.log('glass page');
     check(worst >= 4.5, 'the notice stays at 4.5:1 or better at every scroll position', `${worst.toFixed(2)} at ${at}px`);
     const toast = await page.evaluate(() => { const t = document.getElementById('toast'), f = document.getElementById('feed'), a = t.getBoundingClientRect().top - f.getBoundingClientRect().top; f.scrollTop = 500; return { sticky: getComputedStyle(t).position, topAfter: Math.round(t.getBoundingClientRect().top - f.getBoundingClientRect().top), topBefore: Math.round(a), blur: getComputedStyle(t).backdropFilter }; });
     check(toast.sticky === 'sticky' && toast.topAfter === toast.topBefore && toast.blur.includes('blur'), 'the notice stays in place, blurred, while the list moves under it', JSON.stringify(toast));
-    const edge = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById('toast')); return { w: parseFloat(cs.borderInlineStartWidth), style: cs.borderInlineStartStyle, blur: cs.backdropFilter }; });
-    check(edge.w === 3 && edge.style === 'solid' && edge.blur.includes('blur(12px)'), 'an alert notice is 12px alert glass with the state\'s 3px leading edge as a real border', JSON.stringify(edge));
+    const edge = await page.evaluate(() => { const t = document.getElementById('toast'), cs = getComputedStyle(t), h = getComputedStyle(t.querySelector('.glass__plate'), '::before'); return { own: cs.borderInlineStartWidth, w: parseFloat(h.borderInlineStartWidth), style: h.borderInlineStartStyle, blur: cs.backdropFilter }; });
+    check(edge.w === 3 && edge.style === 'solid' && edge.own === '1px' && edge.blur.includes('blur(12px)'), 'an alert notice is 12px alert glass, and its plate rests in the state\'s holder', JSON.stringify(edge));
     await page.context().close();
   }
 
@@ -1243,14 +1280,14 @@ console.log('glass page');
         live: { haze: cs(l.querySelector('.glass__haze')).display, seam: cs(l.querySelector('.glass__seam')).display, opacity: +cs(l.querySelector('path')).opacity, blur: cs(l).backdropFilter },
         stale: { haze: cs(st.querySelector('.glass__haze')).display, hazeAlpha: cs(st.querySelector('.glass__haze')).backgroundColor, opacity: +cs(st.querySelector('path')).opacity, anim: cs(st.querySelector('path')).animationName, blur: cs(st).backdropFilter },
         offline: { blur: cs(o).backdropFilter, bg: cs(o).backgroundColor, streams: cs(o.querySelector('.glass__streams')).display, shadow: cs(o).boxShadow },
-        maint: { edge: parseFloat(cs(m).borderInlineStartWidth), seam: cs(m.querySelector('.glass__seam')).display, bg: cs(m.querySelector('.glass__seam')).backgroundImage, blur: cs(m).backdropFilter },
+        maint: { edge: parseFloat(getComputedStyle(m.querySelector('.glass__plate'), '::before').borderInlineStartWidth), seam: cs(m.querySelector('.glass__seam')).display, bg: cs(m.querySelector('.glass__seam')).backgroundImage, blur: cs(m).backdropFilter },
         labels: ['live', 'stale', 'offline', 'maintenance'].map(x => g(x).querySelector('.state-label').textContent.trim().length > 4 && !!g(x).querySelector('.state-label .mark')), idle,
       };
     });
     check(s.live.haze === 'none' && s.live.seam === 'none' && s.live.opacity === 0.2 && s.live.blur.includes('blur'), `${name}: live glass is clear, with its lines at idle opacity`, JSON.stringify(s.live));
     check(s.stale.haze === 'block' && s.stale.hazeAlpha !== 'rgba(0, 0, 0, 0)' && s.stale.opacity === 0.1 && s.stale.anim === 'none' && s.stale.blur.includes('blur'), `${name}: stale glass clouds over, and its lines drop to 10% and stop`, JSON.stringify(s.stale));
     check(s.offline.blur === 'none' && /^rgb\(/.test(s.offline.bg) && s.offline.streams === 'none' && s.offline.shadow === 'none', `${name}: offline glass is solid, recessed and has no data layer or shadow`, JSON.stringify(s.offline));
-    check(s.maint.edge === 3 && s.maint.seam === 'block' && s.maint.bg.includes('radial-gradient') && s.maint.blur.includes('blur'), `${name}: maintenance glass shows its seam and four fasteners and the 3px state edge`, JSON.stringify(s.maint));
+    check(s.maint.edge === 3 && s.maint.seam === 'block' && s.maint.bg.includes('radial-gradient') && s.maint.blur.includes('blur'), `${name}: maintenance glass shows its seam and four fasteners, and its plate rests in the holder`, JSON.stringify(s.maint));
     check(s.labels.every(Boolean), `${name}: every glass state also carries a text label and a mark`, JSON.stringify(s.labels));
     await page.context().close();
   }
@@ -1275,8 +1312,8 @@ console.log('glass page');
     check(w <= 0, 'the glass page reflows at 200% zoom with no sideways scrolling', `${w}px`);
     await shot(page, 'glass-zoom-200'); await page.context().close();
     const rtl = await openGlass('?theme=light&dir=rtl');
-    const e = await rtl.evaluate(() => { const m = document.querySelector('[data-s="maintenance"]'), cs = getComputedStyle(m); return { right: parseFloat(cs.borderRightWidth), left: parseFloat(cs.borderLeftWidth), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-    check(e.right === 3 && e.left === 1 && e.sideways <= 0, 'right to left: the maintenance edge moves to the right and nothing scrolls sideways', JSON.stringify(e));
+    const e = await rtl.evaluate(() => { const m = document.querySelector('[data-s="maintenance"]'), cs = getComputedStyle(m.querySelector('.glass__plate'), '::before'); return { right: parseFloat(cs.borderRightWidth), left: parseFloat(cs.borderLeftWidth), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    check(e.right === 3 && e.left === 0 && e.sideways <= 0, 'right to left: the holder on the maintenance plate stands on the right and nothing scrolls sideways', JSON.stringify(e)); await holders(rtl, 3, 3);
     await rtl.context().close();
   }
   for (const [file, q] of [['glass', '?theme=light'], ['glass-dark', '?theme=dark'], ['glass-outdoor', '?theme=outdoor']]) { const page = await openGlass(q); await shot(page, file); await page.context().close(); }
@@ -1307,26 +1344,27 @@ console.log('forced colors');
   const page = await open('?theme=light', { context: { forcedColors: 'active' } });
   const fc = await page.evaluate(() => {
     const cs = s => getComputedStyle(document.querySelector(s));
-    const w = (s, p) => parseFloat(cs(s)[p]);
+    const w = (s, p) => parseFloat(cs(s)[p]), held = s => parseFloat(getComputedStyle(document.querySelector(s), '::before').borderInlineStartWidth);
     return {
-      degraded: w('.metric[data-state="degraded"]', 'borderInlineStartWidth'), maintenance: w('.metric[data-state="maintenance"]', 'borderInlineStartWidth'),
+      degraded: held('.metric[data-state="degraded"]'), maintenance: held('.metric[data-state="maintenance"]'),
       plain: w('.metric[data-state="live"]', 'borderInlineStartWidth'),
       stale: cs('.metric[data-state="stale"]').borderTopStyle, uncertain: cs('.metric[data-state="uncertain"]').borderTopStyle,
-      error: w('.field[data-state="error"] .field__control', 'borderInlineStartWidth'),
+      error: held('.field[data-state="error"] .field__control'),
       primary: w('.btn--primary:not([aria-disabled])', 'borderTopWidth'), disabledStyle: cs('.btn[aria-disabled="true"]').borderTopStyle,
-      selected: w('#selected-row', 'borderInlineStartWidth'),
+      selected: held('#selected-row'), tick: getComputedStyle(document.querySelector('#assets tr[aria-selected="true"] .tick'), '::after').borderBottomStyle, inks: ['#selected-row', '.rail a[aria-current]'].map(q => getComputedStyle(document.querySelector(q), '::before').borderInlineStartColor), ink: (() => { const p = document.createElement('i'); p.style.cssText = 'forced-color-adjust: none; color: HighlightText'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })(),
       marks: [...document.querySelectorAll('.mark')].filter(m => !m.closest('[hidden]') && !m.closest('.cell-edit')).every(m => m.getBoundingClientRect().width >= 14),
       markColour: getComputedStyle(document.querySelector('.metric[data-state="degraded"] .mark')).color, text: cs('body').color,
       selText: cs('#selected-row').color, selLabel: cs('#selected-row .state-label').color, selMark: cs('#selected-row .mark').color,
     };
   });
-  check(fc.degraded === 3 && fc.maintenance === 3, 'state edges are real borders', JSON.stringify(fc));
+  check(fc.degraded === 3 && fc.maintenance === 3, 'the holder is a real border, so it is still drawn', JSON.stringify(fc));
   check(fc.plain === 1, 'a card without the state has no state edge', String(fc.plain));
   check(fc.stale === 'dashed' && fc.uncertain === 'dotted', 'stale stays dashed and uncertain stays dotted');
-  check(fc.error === 3, 'the error field keeps its leading edge');
+  check(fc.error === 3, 'the error field keeps its holder');
   check(fc.primary === 3, 'the primary button is marked by a 3px border');
   check(fc.disabledStyle === 'dashed', 'the disabled button is marked by a dashed border');
-  check(fc.selected === 3, 'the selected row keeps its leading bar');
+  check(fc.selected === 3 && fc.tick === 'solid', 'the selected item keeps its holder, and the selected row its tick');
+  check(fc.inks.every(c => c === fc.ink), 'a holder on the highlight colour is drawn in the highlight text colour', JSON.stringify([fc.inks, fc.ink]));
   check(fc.marks, 'marks are still drawn');
   check(fc.selLabel === fc.selText && fc.selMark === fc.selText, 'state label and mark on a selected row take the highlight text colour', `${fc.selLabel} ${fc.selMark} vs ${fc.selText}`);
   check(fc.markColour === fc.text, 'marks take the system text colour', `${fc.markColour} vs ${fc.text}`);
@@ -1357,7 +1395,7 @@ console.log('print');
     card: getComputedStyle(document.querySelector('.metric')).backgroundColor, text: getComputedStyle(document.body).color,
     shadow: getComputedStyle(document.querySelector('.metric')).boxShadow, blur: getComputedStyle(document.getElementById('glass')).backdropFilter,
     rail: getComputedStyle(document.querySelector('.rail')).display,
-    edge: parseFloat(getComputedStyle(document.querySelector('.metric[data-state="maintenance"]')).borderInlineStartWidth),
+    edge: parseFloat(getComputedStyle(document.querySelector('.metric[data-state="maintenance"]'), '::before').borderInlineStartWidth),
   }));
   check(p.card === 'rgb(255, 254, 250)' && p.text === 'rgb(17, 24, 28)', 'a dark screen prints light', JSON.stringify(p));
   check(p.shadow === 'none' && p.blur === 'none', 'print has no shadows and no glass');

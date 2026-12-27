@@ -17,6 +17,7 @@ npm run build:tokens   # regenerate tokens/dist from the token file
 - **The token file is the only source of values.** Edit [`tokens/realis-aero.tokens.css`](tokens/realis-aero.tokens.css), then run `npm run build:tokens`. Never edit `tokens/dist/`: `check:export` fails if it differs from what the exporter produces.
 - **Components use semantic and component tokens only.** A component that names a primitive cannot follow a theme. A product may adjust primitives within the measured targets; it does not repurpose a semantic token or add a family.
 - **No state rests on colour alone.** Every state has a mark, a text label and, where needed, an edge that is a real border (not a `box-shadow`, which forced colors removes).
+- **No bold coloured bar down one side.** What needs that weight rests in [the holder](realis-aero.md#the-holder), and every place that has one is listed in [`specimen/holder.css`](specimen/holder.css).
 - **Bare glass carries no text.** Text sits on a reading plate, and every glass surface has a solid fallback.
 - **A disabled control stays focusable.** Use `aria-disabled="true"` with its reason in `aria-describedby`, never the `disabled` attribute, and never reduced opacity.
 - **A number in the spec has a check that measures it.** If you change one, run the check that owns it (see [Verification](realis-aero.md#verification)) and say so.

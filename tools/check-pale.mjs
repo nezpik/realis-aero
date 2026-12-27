@@ -10,7 +10,8 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseColor, over, contrast } from './lib/color.mjs';
+import { parseColor, over, contrast, simulatedOklab, distance, CVD_TYPES } from './lib/color.mjs';
+import { parseBlocks } from './lib/tokens.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -25,15 +26,11 @@ const f2 = n => n.toFixed(2);
 
 // ---- 1. Tokens
 console.log('tokens');
-const blocks = [];
-for (const m of css.matchAll(/(:root(?:\[[^\]]+\])?)\s*\{([^{}]*)\}/g)) {
-  const decls = {};
-  for (const d of m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) decls[d[1]] = d[2].trim();
-  blocks.push({ sel: m[1], decls });
-}
-const base = blocks.find(b => b.sel === ':root').decls;
-const set = sel => ({ ...base, ...blocks.find(b => b.sel === sel).decls });
-const T = { dusk: base, late: set(':root[data-hour="late"]'), deep: set(':root[data-hour="deep"]'), light: set(':root[data-theme="last-light"]') };
+// A later block wins, as in the cascade: the root, then the element's own hour or theme.
+const blocks = parseBlocks(css).filter(b => b.media === '');
+const scope = (...sels) => Object.assign({}, ...blocks.filter(b => b.selectors.some(s => sels.includes(s))).map(b => b.decls));
+const base = scope(':root');
+const T = { dusk: base, late: scope(':root', '[data-hour="late"]'), deep: scope(':root', '[data-hour="deep"]'), light: scope(':root', '[data-theme="last-light"]') };
 const col = (t, n) => parseColor(T[t]['--rp-' + n]);
 const cr = (t, a, b) => contrast(col(t, a), col(t, b));
 const SURF = ['evening', 'shade', 'overcast', 'fog'], ACC = ['lantern', 'skyline', 'lichen', 'rose', 'wisp'];
@@ -80,13 +77,35 @@ for (const [fg, on, min] of [['heading', 'evening', 7], ['heading', 'shade', 7],
 check([lc('mist', 'evening'), lc('mist', 'shade')].every(v => v >= 3), 'last light: edges reach 3:1 on linen and parchment', [lc('mist', 'evening'), lc('mist', 'shade')].map(f2).join(', '));
 check(contrast(parseColor(L['--rp-on-lantern']), parseColor(L['--rp-lantern-fill'])) >= 7, 'last light: ink on the pale amber fill reaches 7:1');
 
+// Five accents carry five meanings, so no two may merge for someone with a colour-vision deficiency.
+// The threshold is the one the Aero state marks are held to (tools/check-cvd.mjs).
+const CVD_MIN = 0.07;
+for (const h of ['dusk', 'late', 'deep', 'light']) for (const type of CVD_TYPES) {
+  const lab = Object.fromEntries(ACC.map(a => [a, simulatedOklab(col(h, a), type)]));
+  const pairs = ACC.flatMap((a, i) => ACC.slice(i + 1).map(b => [distance(lab[a], lab[b]), `${a} and ${b}`])).sort((a, b) => a[0] - b[0]);
+  check(pairs[0][0] >= CVD_MIN, `${h}, ${type}: every two accents stay ${CVD_MIN} apart in OKLab`, `${pairs[0][1]} ${pairs[0][0].toFixed(3)}`);
+}
+// Roles added in v0.4, in every light.
+const role = (h, n) => { let v = T[h]['--rp-' + n]; while (/^var\(/.test(v)) v = T[h][v.slice(4, -1)]; return parseColor(v); };
+for (const h of ['dusk', 'late', 'deep', 'light']) {
+  check(contrast(role(h, 'disabled-text'), role(h, 'disabled-fill')) >= 4.5 && contrast(role(h, 'disabled-edge'), role(h, 'disabled-fill')) >= 3, `${h}: a disabled control's label reaches 4.5:1 and its dashed edge 3:1`);
+  check(contrast(role(h, 'paper'), role(h, 'selected-fill')) >= 7 && contrast(role(h, 'selected-muted'), role(h, 'selected-fill')) >= 4.5 && contrast(role(h, 'selected-edge'), role(h, 'selected-fill')) >= 3, `${h}: on a selected fill, text, quieter text and the edge keep their contrast`);
+  const behind = over(parseColor(T[h]['--rp-scrim']), col(h, 'evening')), sheet = col(h, h === 'light' ? 'shade' : 'mist');
+  check(contrast(sheet, behind) >= 3, `${h}: the edge or face of a sheet stands 3:1 from the page behind the scrim`, f2(contrast(sheet, behind)));
+  check(contrast(role(h, 'spark'), col(h, 'evening')) >= 4.5, `${h}: a Spark can be seen on the page`, f2(contrast(role(h, 'spark'), col(h, 'evening'))));
+}
+
 // The figures in the document are these figures.
+const row = cells => '| ' + cells.join(' | ') + ' |';
+for (const a of ACC) check(doc.includes('| `' + a + '` | `' + T.dusk['--rp-' + a] + '` |') && doc.includes(row(SURF.slice(0, 3).map(s => f2(cr('dusk', a, s))))), `section 3.3 prints the value and contrast of ${a}`);
+for (const n of [...SURF, 'mist', 'paper', 'heading', 'ash', 'haze', ...ACC]) check(doc.includes(row(['`' + n + '`', ...['dusk', 'late', 'deep'].map(h => '`' + T[h]['--rp-' + n] + '`')])), `section 3.6 prints the three values of ${n}`);
+for (const [name, n] of [['ink', 'paper'], ['umber', 'heading'], ['ink-soft', 'ash'], ['ink-faint', 'haze'], ['amber', 'lantern'], ['sky', 'skyline'], ['moss', 'lichen'], ['clay', 'rose'], ['wisp', 'wisp'], ['edge', 'mist']])
+  check(doc.includes(`| ${name} | \`${n}\` | \`${T.light['--rp-' + n]}\` |`) && doc.includes(row(['`' + name + '`', ...['evening', 'shade', 'overcast'].map(s => f2(cr('light', n, s)))])), `section 3.5 prints the value and contrast of ${name}`);
 const printed = [];
 for (const h of ['dusk', 'late', 'deep']) {
   printed.push(f2(Math.min(...SURF.map(s => cr(h, 'paper', s)))), f2(Math.min(...SURF.map(s => cr(h, 'heading', s)))), f2(Math.min(...SURF.map(s => cr(h, 'ash', s)))), f2(Math.min(...SURF.map(s => cr(h, 'haze', s)))),
     f2(Math.min(...ACC.flatMap(a => SURF.slice(0, 3).map(s => cr(h, a, s))))), ...SURF.slice(0, 3).map(s => f2(cr(h, 'mist', s))), f2(cr(h, 'evening', 'lantern')));
 }
-for (const a of ['ink', 'ink-soft']) void a;
 const missing = printed.filter(v => !doc.includes(v));
 check(doc.includes(css.trim()), 'the CSS block in realis-pale.md (section 17) is the token file, exactly');
 check(missing.length === 0, 'every figure in the hours table of realis-pale.md (section 3.6) is what is computed from the token file', missing.join(', '));
@@ -222,8 +241,9 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   check(same(await page.locator('#plane .node[data-id="sleep"]').evaluate(e => [e.style.left, e.style.top]), pos), 'nothing is rearranged without the person: positions survive a reload');
   const snap = () => page.evaluate(() => [...document.querySelectorAll('#plane .node')].map(n => [n.dataset.id, n.style.left, n.style.top].join(':')).join('|'));
   const s0 = await snap(); await page.click('#tidy'); const s1 = await snap();
-  check(s1 !== s0 && await page.locator('#links line').count() === 2 && !(await page.locator('#untidy').isDisabled()), 'Tidy rearranges and keeps every thread, and offers Undo');
-  await page.click('#untidy'); check(await snap() === s0 && await page.locator('#untidy').isDisabled(), 'Undo tidy restores every position exactly');
+  check(s1 !== s0 && await page.locator('#links line').count() === 2 && await page.locator('#untidy').getAttribute('aria-disabled') === 'false', 'Tidy rearranges and keeps every thread, and offers Undo');
+  await page.click('#untidy'); check(await snap() === s0 && await page.locator('#untidy').getAttribute('aria-disabled') === 'true', 'Undo tidy restores every position exactly');
+  check(await page.evaluate(() => { const b = document.querySelector('#untidy'); return document.activeElement === b && document.getElementById(b.getAttribute('aria-describedby')).offsetParent !== null && !document.querySelector('[disabled]'); }), 'a button that can no longer act keeps focus and shows why, and nothing uses the disabled attribute');
 
   // Writing a thread: the person's own words make a link, one Spark, announced in words.
   check((await page.inputValue('#page-title')) === 'Entropy' && (await page.inputValue('#page-body')).includes('[[Information]]'), 'the Notebook opens on Entropy, with its thread written in the text');
@@ -299,7 +319,12 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   await page.locator('#keeplist li').first().getByRole('button', { name: /Forget/ }).click(); check(await page.locator('#keeplist li').count() === 2, 'a Keep can be forgotten');
   check(await page.evaluate(() => !/score|grade|mood|sentiment|streak|badge|xp\b|points|reading time|read count|views/i.test(document.body.innerText)), 'no score, grade, mood, streak, badge, points, read count or reading time anywhere on the page');
   check(!(await page.locator('#glimmer').isVisible()) && !(await page.isChecked('#glimmers')), 'Glimmers are off until the person allows one');
-  await page.check('#glimmers'); check(await page.locator('#glimmer').isVisible() && await page.locator('#glimmer .glimmer__dot').count() === 1, 'allowing Glimmers shows one quiet Glimmer, with no badge and no count');
+  await page.check('#glimmers'); check(await page.locator('#glimmer').isVisible() && await page.locator('#glimmer .glimmer__dot').count() === 1 && await page.locator('#glimmer').evaluate(e => {
+    // The light and the sheet are the ones section 10 names.
+    const probe = document.createElement('i'); probe.style.cssText = 'background:var(--rp-skyline);box-shadow:var(--rp-glow-sky);border-radius:var(--rp-radius-xl)'; document.body.append(probe);
+    const want = getComputedStyle(probe), dot = getComputedStyle(e.querySelector('.glimmer__dot')), same = dot.backgroundColor === want.backgroundColor && dot.boxShadow === want.boxShadow && getComputedStyle(e).borderTopLeftRadius === want.borderTopLeftRadius;
+    probe.remove(); return same;
+  }), 'allowing Glimmers shows one quiet Glimmer in sky light, with no badge and no count');
   check(requests.length === 0, 'nothing leaves the browser: no request to any server, a Keep\'s address included', requests.slice(0, 3).join(', '));
   await ctx.close();
 }
@@ -321,6 +346,16 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   const fc = await open({ forcedColors: 'active' }); const dash = await fc.locator('#arrows line.sk-relates').evaluate(x => getComputedStyle(x).strokeDasharray), ldash = await fc.locator('#arrows line.sk-leads').first().evaluate(x => getComputedStyle(x).strokeDasharray);
   check(dash !== 'none' && ldash === 'none', 'in forced colours the two kinds of arrow still differ by dashed and solid');
   await fc.ctx.close(); await page.ctx.close();
+}
+
+// The holder: one lit Pane, resting in lantern light at every hour, and no bar down one side anywhere.
+for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep', '?hour=deep'], ['last light', '?theme=last-light']]) {
+  const page = await open({}, q);
+  const h = await page.evaluate(() => { const lit = [...document.querySelectorAll('.pane--lit')], b = getComputedStyle(lit[0], '::before'), probe = document.createElement('i'); document.body.append(probe); probe.style.color = 'var(--rp-evening)'; const ground = getComputedStyle(probe).color; probe.remove();
+    return { n: lit.length, up: b.borderInlineStartWidth, foot: b.borderBlockEndWidth, out: parseFloat(b.insetInlineStart), ink: b.borderInlineStartColor, ground, bars: [...document.querySelectorAll('body *')].filter(e => { const c = getComputedStyle(e); return e.getClientRects().length && parseFloat(c.borderInlineStartWidth) >= 2 && parseFloat(c.borderInlineStartWidth) > parseFloat(c.borderInlineEndWidth); }).map(e => e.className) }; });
+  const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), L = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, [hi, lo] = [L(h.ink), L(h.ground)].sort((a, b) => b - a), k = (hi + 0.05) / (lo + 0.05);
+  check(h.n === 1 && h.up === '3px' && h.foot === '3px' && h.out < -4 && k >= 3 && !h.bars.length, `${name}: one Pane is lit, in a holder that reaches 3:1 (${f2(k)}), and nothing has a bar down one side`, JSON.stringify(h));
+  await page.ctx.close();
 }
 
 // 2e. Forced colours.
@@ -347,6 +382,25 @@ for (const [name, q] of [['dusk', '?hour=dusk'], ['late', '?hour=late'], ['deep'
   await page.ctx.close();
 }
 
+// 2z. An hour set on one element: the panel follows it whole, glow and motion included, and the page does not.
+{
+  const page = await open({}, '?hour=dusk');
+  const read = await page.evaluate(() => {
+    const get = el => { const cs = getComputedStyle(el); return Object.fromEntries(['evening', 'lantern', 'spark', 'glow-1', 'fast', 'selected-edge'].map(n => [n, cs.getPropertyValue('--rp-' + n).trim()])); };
+    const add = (attrs, parent = document.body) => { const d = document.createElement('div'); Object.entries(attrs).forEach(([k, v]) => d.setAttribute(k, v)); parent.append(d); return d; };
+    const deep = add({ 'data-hour': 'deep' }), light = add({ 'data-theme': 'last-light' }), both = add({ 'data-hour': 'late', 'data-theme': 'last-light' });
+    const out = { root: get(document.documentElement), deep: get(deep), light: get(light), both: get(both), dusk: get(add({ 'data-hour': 'dusk' }, light)) };
+    [deep, light, both].forEach(e => e.remove()); return out;
+  });
+  const hex = v => { const c = parseColor(v); return c.slice(0, 3).join(); }, want = (t, n) => col(t, n).slice(0, 3).join();
+  for (const [el, t] of [['root', 'dusk'], ['deep', 'deep'], ['light', 'light'], ['both', 'light'], ['dusk', 'dusk']])
+    check(['evening', 'lantern', 'spark'].every(n => hex(read[el][n]) === want(t, n)) && hex(read[el]['selected-edge']) === want(t, 'lantern'), `${el}: an element takes its own hour's colours`, JSON.stringify(read[el]));
+  check(read.deep['glow-1'].includes('0.6') && read.light['glow-1'].includes('0)') && read.deep.fast.includes('1.5') && !read.root['glow-1'].includes('0.6'), 'glow and motion are computed again inside a panel with its own hour', JSON.stringify([read.deep['glow-1'], read.deep.fast, read.light['glow-1']]));
+  await page.ctx.close();
+}
+
 await browser.close();
+const total = passed + failed + 1;
+check(doc.includes(`**${total} checks in a real browser**`) && doc.includes(`runs **${total} checks**`), 'the number of checks printed in realis-pale.md is the number that ran', `${total} ran`);
 console.log(failed ? `\n${failed} failing check(s), ${passed} passed` : `\nAll ${passed} Realis Pale checks pass.`);
 process.exit(failed ? 1 : 0);

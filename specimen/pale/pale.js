@@ -190,11 +190,12 @@
     if (last < txt.length) host.appendChild(document.createTextNode(txt.slice(last)));
     if (!txt.trim()) host.textContent = 'Nothing written yet.';
   }
+  /* A control that cannot act keeps its place in the tab order and says why, so focus is never dropped. */
+  function setOff(b, off) { b.setAttribute('aria-disabled', String(off)); document.getElementById(b.getAttribute('aria-describedby')).hidden = !off; }
   function drawEditor() {
     var p = page(selected); if (!p) return;
     if ($('#page-title') !== document.activeElement) $('#page-title').value = p.title;
     if ($('#page-body') !== document.activeElement) $('#page-body').value = p.body;
-    $('#page-title').disabled = false;
     var bl = backlinks(selected), bu = $('#backlinks'); bu.innerHTML = '';
     if (!bl.length) { var e = document.createElement('li'); e.className = 'muted'; e.textContent = 'Nothing links here yet. That is fine.'; bu.appendChild(e); }
     bl.forEach(function (id) { var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'wl'; b.textContent = page(id).title; b.addEventListener('click', function () { openPage(id); }); li.appendChild(b); bu.appendChild(li); });
@@ -203,7 +204,7 @@
     kp.forEach(function (k) { var li = document.createElement('li'); li.textContent = k.title; ku.appendChild(li); });
     var sel = $('#link-to'); sel.innerHTML = ''; var out = outLinks(p);
     S.pages.filter(function (o) { return o.id !== selected && out.indexOf(o.id) < 0; }).forEach(function (o) { var op = document.createElement('option'); op.value = o.id; op.textContent = o.title; sel.appendChild(op); });
-    $('#link-do').disabled = !sel.options.length;
+    setOff($('#link-do'), !sel.options.length);
     $$('[data-mode-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.modeBtn === mode)); });
     $('#page-body').hidden = mode !== 'edit'; $('#page-read').hidden = mode !== 'read'; if (mode === 'read') renderRead();
     drawChips();
@@ -273,9 +274,9 @@
     var ids = S.pages.map(function (n) { return n.id; }).sort(function (a, b) { return size[comp[b]] - size[comp[a]] || comp[a] - comp[b]; });
     var cols = Math.max(2, Math.floor(plane.clientWidth / 210)), rows = Math.ceil(ids.length / cols);
     ids.forEach(function (id, i) { S.pos[id] = [100 / cols * ((i % cols) + .5), 100 / rows * (Math.floor(i / cols) + .5)]; });
-    persist(); drawAll(); $('#untidy').disabled = false; say('Tidied. Every thread kept. You can undo.');
+    persist(); drawAll(); setOff($('#untidy'), false); say('Tidied. Every thread kept. You can undo.');
   });
-  $('#untidy').addEventListener('click', function () { if (!before) return; S.pos = before; before = null; persist(); drawAll(); this.disabled = true; say('Put back as you had it.'); });
+  $('#untidy').addEventListener('click', function () { if (!before) return; S.pos = before; before = null; persist(); drawAll(); setOff(this, true); say('Put back as you had it.'); });
 
   /* ---- Keeps ---- */
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }

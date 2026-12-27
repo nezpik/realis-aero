@@ -20,7 +20,7 @@
 <body>
 <a class="skip" href="#notebook">Skip to the Notebook</a>
 <header class="bar" id="bar">
-  <div class="bar__title"><span class="bar__mark" aria-hidden="true"></span><strong>Realis Pale</strong> <span class="bar__ver">specimen v0.3</span></div>
+  <div class="bar__title"><span class="bar__mark" aria-hidden="true"></span><strong>Realis Pale</strong> <span class="bar__ver">specimen v0.5</span></div>
   <div class="bar__controls">
     <div class="seg" role="group" aria-label="Hour of light" id="hours">
       <button type="button" class="seg__b" data-hour-btn="dusk" aria-pressed="true">Dusk</button>
@@ -40,7 +40,7 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__art" id="art-steps" role="img" aria-label="Someone sits on the steps outside a library at dusk, writing in a notebook by a lamp, with the last pale band of light on the roofline."></div>
   <div class="hero__text">
-    <p class="eyebrow">Design direction, v0.3</p>
+    <p class="eyebrow">Design direction, v0.5</p>
     <h1 id="hero-title">Realis Pale</h1>
     <p class="hero__lede">Notebooks, bookmarks, wikis and graphs of your own thinking. A small light, kept on.</p>
     <p class="hero__act"><button type="button" class="lantern" id="continue">Open the page you were on</button>
@@ -95,7 +95,7 @@
         <div><h3>Kept for this page</h3><ul class="plain" id="page-keeps"></ul></div>
       </div>
       <div class="tags"><label class="stack"><span>Link this page to&hellip;</span> <select id="link-to"></select></label>
-        <button type="button" class="btn" id="link-do">Link</button></div>
+        <button type="button" class="btn" id="link-do" aria-disabled="false" aria-describedby="link-why">Link</button> <span class="muted small" id="link-why" hidden>This page already leads to every other page.</span></div>
       <div class="tags"><label class="stack"><span>How is it, in your own words?</span> <input type="text" id="tag" maxlength="24" autocomplete="off"></label>
         <button type="button" class="btn" id="tag-add">Add</button>
         <ul class="chips" id="chips" aria-label="Your words"></ul></div>
@@ -127,7 +127,8 @@
       <button type="button" class="seg__b" data-view-btn="list" aria-pressed="false">List</button>
     </div>
     <button type="button" class="btn" id="tidy">Tidy</button>
-    <button type="button" class="btn" id="untidy" disabled>Undo tidy</button>
+    <button type="button" class="btn" id="untidy" aria-disabled="true" aria-describedby="untidy-why">Undo tidy</button>
+    <span class="muted small" id="untidy-why">Nothing to undo yet.</span>
   </div>
   <div class="views">
     <div class="view view--field" id="view-field" data-view="field">
@@ -173,7 +174,7 @@
   </article>
 </section>
 </main>
-<footer class="foot"><p>Realis Pale specimen v0.3: a draft for review. The hours, the Notebook, Keeps, the Graph and the Sketch are real and keyboard-driven; none of it has been tested with people. Everything you type stays in this browser.</p></footer>
+<footer class="foot"><p>Realis Pale specimen v0.5: a draft for review. The hours, the Notebook, Keeps, the Graph and the Sketch are real and keyboard-driven; none of it has been tested with people. Everything you type stays in this browser.</p></footer>
 
 <script src="pale/art.js"></script>
 <script src="pale/pale.js"></script>

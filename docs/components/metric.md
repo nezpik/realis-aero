@@ -1,7 +1,7 @@
 ---
 title: "Metric"
 description: "A metric is a value, its unit and its freshness, drawn in one of eight data states that each have a mark, a text label and, where needed, an edge."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)
@@ -22,8 +22,8 @@ A state describes the value on the card, and it is never a colour alone. The lab
 | **Paused** | The user froze the view. The label counts the updates waiting. | Built |
 | **Stale** | The value is old. The label gives its age, and the border is dashed. | Built |
 | **Offline** | The source is unreachable. The label gives the last sync, and the card is recessed. | Built |
-| **Degraded** | The system works at reduced output. A 3px leading edge, with the share of expected output in the label. | Built |
-| **Maintenance** | Planned work. A 3px leading edge, and the label says who and until when. It is not a fault. | Built |
+| **Degraded** | The system works at reduced output. The card rests in the [holder](../../realis-aero.md#the-holder), with the share of expected output in the label. | Built |
+| **Maintenance** | Planned work. The card rests in the holder, and the label says who and until when. It is not a fault. | Built |
 | **Success** | The system of record confirmed the value. The label is in the past tense. | Built |
 | **Uncertain** | The value is an estimate. A dotted border, a "≈" before the value, and the reason in the label. | Built |
 
@@ -47,7 +47,7 @@ A metric has no component tokens of its own beyond the mark size (`--c-mark-size
 | State label size | `--text-label-md` | `text-label-md` |
 | Live label | `--state-live-text` | `text-state-live-text` |
 | Live mark | `--state-live-mark` | `text-state-live-mark` |
-| Leading edge width | `--stroke-state` | `border-s-state` |
+| Holder stroke | `--stroke-state` | `held` |
 | Offline fill | `--color-surface-inset` | `bg-surface-inset` |
 
 Each state has a `-mark` and a `-text` token under `state-<family>`; the family is in the table below.
@@ -68,7 +68,7 @@ Put `tabular-nums` and `text-ink-primary` on `body`, as the specimen does. The l
 </article>
 ```
 
-Another state changes the family in the label and the mark, and the classes below. The edge is a real border, and only on the cards that have it.
+Another state changes the family in the label and the mark, and the classes below. The edge and the holder are real borders, and only on the cards that have them.
 
 | State | Family | Card removes | Card adds | Value adds |
 |---|---|---|---|---|
@@ -76,12 +76,12 @@ Another state changes the family in the label and the mark, and the classes belo
 | Paused | `neutral` | — | — | — |
 | Stale | `neutral` | `border-edge-card` | `border-dashed border-edge-control` | `text-ink-secondary` |
 | Offline | `neutral` | `bg-surface shadow-1` | `bg-surface-inset shadow-none` | `text-ink-secondary` |
-| Degraded | `warning` | — | `border-s-state border-s-state-warning-mark ps-[calc(var(--space-4)-var(--stroke-state)+var(--stroke-sm))]` | — |
-| Maintenance | `maintenance` | — | `border-s-state border-s-state-maintenance-mark ps-[calc(var(--space-4)-var(--stroke-state)+var(--stroke-sm))]` | — |
+| Degraded | `warning` | — | `held holder-state-warning-mark` | — |
+| Maintenance | `maintenance` | — | `held holder-state-maintenance-mark` | — |
 | Success | `success` | — | — | — |
 | Uncertain | `neutral` | `border-sm border-edge-card p-4` | `border-lg border-dotted border-edge-control p-[calc(var(--space-4)-var(--stroke-sm))]` | — |
 
-The calculated padding keeps the content where it was when a thicker border appears. The preset has no weight, line-height or tracking utilities, so the type steps in the example need those arbitrary values; see Gaps.
+`held` draws the holder outside the card, so the content stays where it was; the calculated padding on Uncertain does the same for its thicker border. The preset has no weight, line-height or tracking utilities, so the type steps in the example need those arbitrary values; see Gaps.
 
 ## Accessibility
 
@@ -89,8 +89,8 @@ The calculated padding keeps the content where it was when a thicker border appe
 - **The label says what the mark cannot:** the age of stale data, the reason for uncertainty, who is doing maintenance and until when.
 - **Tabular figures** keep digits aligned, so a value that changes does not shift its neighbours.
 - **A fresh reading may pulse its mark once and settle.** Nothing loops, and under reduced motion the label carries the state.
-- **Forced colors:** the edges stay borders (3px for degraded and maintenance, dashed for stale, dotted for uncertain), and marks take the system text colour.
-- **Right to left:** the leading edge follows the direction (`border-s-state`, `ps-`), and the spec isolates a number with `<bdi>`; see [Right to Left](../../realis-aero.md#right-to-left).
+- **Forced colors:** the edges stay borders (a 3px holder for degraded and maintenance, dashed for stale, dotted for uncertain), and marks take the system text colour.
+- **Right to left:** the holder follows the direction, and the spec isolates a number with `<bdi>`; see [Right to Left](../../realis-aero.md#right-to-left).
 - **Screen readers:** the spec's pattern gives value, unit, change, freshness and source in one sentence; see [Screen Reader Metric Pattern](../../realis-aero.md#screen-reader-metric-pattern).
 
 ## What is measured
@@ -99,7 +99,7 @@ The calculated padding keeps the content where it was when a thicker border appe
 |---|---|
 | Each of the eight states is on the page with a text label and a visible mark, and no two states share a mark except the two named pairs | `npm run check:render` |
 | Painted text reaches its contrast target on the surface it sits on, in light, dark and outdoor | `npm run check:render` |
-| State edges are real borders (3px, dashed, dotted) in forced colors, and a card without the state has none | `npm run check:render` |
+| State edges are real borders (a 3px holder, dashed, dotted) in forced colors, and a card without the state has none | `npm run check:render` |
 | Digits are tabular | `npm run check:render` |
 | Every character a metric draws as text (digits, signs, units, the "≈") is in a bundled face, so no device substitutes a font | `npm run check:glyphs` |
 | Each state above is computed the same as the specimen's card, in light, dark and outdoor | `npm run check:docs` |

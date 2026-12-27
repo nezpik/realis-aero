@@ -58,9 +58,6 @@
 /* ---- State: glass adds no meaning of its own; each cue repeats one from the state system. ---- */
 .glass[data-state="stale"] .glass__haze { display: block; background: var(--glass-haze); }
 .glass[data-state="stale"] .glass__streams path { opacity: var(--glass-stream-stale); animation: none; }
-.glass[data-state="maintenance"] { border-inline-start: var(--stroke-state) solid var(--state-maintenance-mark); }
-.glass[data-state="warning"] { border-inline-start: var(--stroke-state) solid var(--state-warning-mark); }
-.glass[data-state="error"] { border-inline-start: var(--stroke-state) solid var(--state-error-mark); }
 .glass[data-state="maintenance"] .glass__seam {
   display: block; inset: 6px;
   background:

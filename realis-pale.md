@@ -1,6 +1,6 @@
 ---
 name: Realis Pale
-version: 0.3.0
+version: 0.5.0
 type: design-direction
 status: draft
 author: Naji Zouiti
@@ -25,10 +25,10 @@ tokens:
     ash: "#C0BCD0"
     haze: "#B3AECB"
     lantern: "#EBC57E"
-    skyline: "#A3BEDA"
-    lichen: "#A9C3A3"
-    rose: "#E3A6A1"
-    wisp: "#BDB0E0"
+    skyline: "#A6CFF1"
+    lichen: "#CADDBC"
+    rose: "#E0A4A0"
+    wisp: "#B6AADB"
     spark: "#F4DDA6"
   typography:
     display: "Source Sans 3"
@@ -54,7 +54,7 @@ tokens:
     ease: cubic-bezier(0.25, 0.6, 0.3, 1)
 ---
 
-# REALIS PALE: Design Direction v0.3
+# REALIS PALE: Design Direction v0.5
 
 > *6:40 PM, late in the year. The light has mostly gone from the sky but not
 > all of it: a pale band stays along the roofline. On the steps outside the
@@ -384,17 +384,17 @@ The accents are lamps. Fewer than in Ednocte, and softer.
 | Token | Hex | Meaning | on `evening` | on `shade` | on `overcast` |
 |---|---|---|---|---|---|
 | `lantern` | `#EBC57E` | Hope and the primary action: lamp light, pale amber | 9.77 | 8.71 | 7.40 |
-| `skyline` | `#A3BEDA` | Interactive and informational: the last of the sky | 8.33 | 7.43 | 6.31 |
-| `lichen` | `#A9C3A3` | Done, steady, calm success | 8.40 | 7.49 | 6.36 |
-| `rose` | `#E3A6A1` | Difficulty and errors: dusty, never alarm red | 7.80 | 6.95 | 5.91 |
-| `wisp` | `#BDB0E0` | Generative or assistive features | 7.97 | 7.10 | 6.03 |
+| `skyline` | `#A6CFF1` | Interactive and informational: the last of the sky | 9.77 | 8.71 | 7.40 |
+| `lichen` | `#CADDBC` | Done, steady, calm success | 11.11 | 9.90 | 8.42 |
+| `rose` | `#E0A4A0` | Difficulty and errors: dusty, never alarm red | 7.61 | 6.78 | 5.77 |
+| `wisp` | `#B6AADB` | Generative or assistive features | 7.44 | 6.63 | 5.64 |
 
 - **Text on a filled accent**: `evening` on `lantern` is 9.77:1 and `evening`
-  on `skyline` is 8.33:1. A filled control uses the dark surface for its label,
+  on `skyline` is 9.77:1. A filled control uses the dark surface for its label,
   never white.
 - **Edges and controls** use `mist`: 4.06, 3.62, 3.07:1 on `evening`, `shade` and
-  `overcast`, above the 3:1 that non-text parts need. Borders on `fog` are not specified;
-  a pressed control carries a `lantern` or `skyline` edge.
+  `overcast`, above the 3:1 that non-text parts need. On `fog` it falls to 2.51:1, so a selected or
+  pressed control uses `selected-fill` with `selected-edge`, which is `lantern` (6.05:1 on `fog`).
 - **Surface steps are subtle on purpose**: `shade` over `evening` is 1.12:1, `overcast` over `shade`
   is 1.18:1 and `fog` over `overcast` is 1.22:1. A layer is told apart by its edge or
   its light, never by lightness alone, and that is a known limit of dim palettes.
@@ -409,6 +409,13 @@ The accents are lamps. Fewer than in Ednocte, and softer.
 - **Meaning never rests on colour alone**: pair every accent with a shape, a
   label or a position. `rose` and `lichen` must never be the only difference
   between a good and a hard state.
+- **The five accents stay five.** Under simulated protanopia, deuteranopia and tritanopia,
+  and in normal vision, every two of them are at least 0.07 apart in OKLab, in all four
+  lights. Up to v0.3, `lichen` and `rose` were 0.006 apart under deuteranopia: "done" and
+  "difficulty" were one colour. The values changed; the names and meanings did not. A
+  simulation is a model of colour vision, so the rule above still holds.
+- **A control that cannot act is not faded.** It takes `disabled-fill`, `disabled-text` and a
+  dashed `disabled-edge`, stays focusable (`aria-disabled`), and says why in plain words.
 - **Errors stay calm**: `rose` plus plain copy that says what happened and what
   can be done. The evening does not raise its voice.
 
@@ -429,10 +436,10 @@ Light, because a glow on pale paper adds nothing; edges and focus rings carry st
 | ink-soft | `ash` | `#444E60` | Secondary text |
 | ink-faint | `haze` | `#5B6577` | Tertiary text |
 | amber | `lantern` | `#7C5410` | Lantern text and marks |
-| sky | `skyline` | `#2C5780` | Interactive text and marks |
-| moss | `lichen` | `#3F6A3F` | Done |
-| clay | `rose` | `#8A3F3B` | Difficulty and errors |
-| wisp | `wisp` | `#5B4B8A` | Generative or assistive features |
+| sky | `skyline` | `#304E67` | Interactive text and marks |
+| moss | `lichen` | `#3C7253` | Done |
+| clay | `rose` | `#7F3339` | Difficulty and errors |
+| wisp | `wisp` | `#5C4D91` | Generative or assistive features |
 | edge | `mist` | `#767E90` | Borders and control edges |
 
 | Pair | `linen` | `parchment` | `stone` |
@@ -442,10 +449,10 @@ Light, because a glow on pale paper adds nothing; edges and focus rings carry st
 | `ink-soft` | 6.86 | 7.50 | 5.90 |
 | `ink-faint` | 4.81 | 5.25 | 4.13 |
 | `amber` | 5.48 | 5.99 | 4.71 |
-| `sky` | 6.17 | 6.75 | 5.31 |
-| `moss` | 5.13 | 5.61 | 4.42 |
-| `clay` | 6.02 | 6.58 | 5.17 |
-| `wisp` | 6.09 | 6.66 | 5.24 |
+| `sky` | 7.12 | 7.78 | 6.12 |
+| `moss` | 4.61 | 5.04 | 3.97 |
+| `clay` | 7.05 | 7.71 | 6.07 |
+| `wisp` | 5.87 | 6.42 | 5.05 |
 | `edge` | 3.33 | 3.64 | 2.86 |
 
 - **Rules from the table**: `stone` carries only `ink`, `ink-soft`, `umber`, `amber`, `sky`, `clay`
@@ -456,7 +463,9 @@ Light, because a glow on pale paper adds nothing; edges and focus rings carry st
 
 ### 3.6 Dimming by the hour
 
-Dusk (sections 3.1 to 3.3) is the default. Two dimmer hours follow it. Each lowers the
+Dusk (sections 3.1 to 3.3) is the default. An hour is set on the root or on any element
+(`data-hour`, `data-theme="last-light"`), and a panel follows its own hour whole: colours,
+glow and motion. Two dimmer hours follow it. Each lowers the
 luminance of surfaces, text and light together, so the screen gets quieter as the night
 goes on, and each is held to the same contrast gates. They are values for the same token
 names; a component does not know which hour it is in. The sky (section 3.7) dims with
@@ -474,10 +483,10 @@ them, and does not go out.
 | `ash` | `#C0BCD0` | `#B1AEC2` | `#A19EB3` |
 | `haze` | `#B3AECB` | `#A6A2BD` | `#9793AF` |
 | `lantern` | `#EBC57E` | `#E4BF78` | `#D4B06C` |
-| `skyline` | `#A3BEDA` | `#98B4D0` | `#8AA6C0` |
-| `lichen` | `#A9C3A3` | `#9FB99A` | `#93AD8F` |
-| `rose` | `#E3A6A1` | `#D9A09B` | `#CC928F` |
-| `wisp` | `#BDB0E0` | `#B3A6D6` | `#A69BC7` |
+| `skyline` | `#A6CFF1` | `#92C8E9` | `#81BBE2` |
+| `lichen` | `#CADDBC` | `#B7CFB1` | `#A5C1A5` |
+| `rose` | `#E0A4A0` | `#D79D9A` | `#C6918E` |
+| `wisp` | `#B6AADB` | `#ACA1CF` | `#A095C1` |
 
 Contrast, computed from these values (lowest in each group):
 
@@ -487,7 +496,7 @@ Contrast, computed from these values (lowest in each group):
 | `heading`, lowest on those four surfaces | 7.54 | 7.77 | 7.68 |
 | `ash`, lowest on those four surfaces | 5.36 | 5.44 | 5.23 |
 | `haze`, lowest on those four surfaces | 4.64 | 4.78 | 4.62 |
-| `lantern`, `skyline`, `lichen`, `rose`, `wisp`, lowest on `evening`, `shade`, `overcast` | 5.91 | 6.21 | 6.07 |
+| `lantern`, `skyline`, `lichen`, `rose`, `wisp`, lowest on `evening`, `shade`, `overcast` | 5.64 | 5.82 | 5.68 |
 | `mist` on `evening`, `shade`, `overcast` (non-text, 3:1) | 4.06, 3.62, 3.07 | 4.03, 3.68, 3.25 | 3.85, 3.60, 3.28 |
 | `evening` on `lantern` (filled Lantern label) | 9.77 | 9.90 | 9.02 |
 
@@ -621,7 +630,7 @@ Three mechanisms, in order:
 | `glow-2` | `0 0 24px rgba(233, 199, 131, 0.20)` | The Lantern at rest, an active Pane |
 | `glow-3` | `0 0 40px rgba(233, 199, 131, 0.26)` | The one moment of arrival: a path finished |
 | `glow-sky` | `0 0 12px rgba(157, 186, 214, 0.16)` | Focus on informational parts |
-| `glow-spark` | `0 0 16px rgba(244, 221, 166, 0.30)` | The Spark only (section 11.1) |
+| `glow-spark` | `0 0 16px rgba(244, 221, 166, 0.30)`, `0 0 28px 6px rgba(244, 221, 166, 0.28)` | The Spark only (section 11.1) |
 
 - **Focus rings**: `2px solid` accent plus `glow-1`. Focus is never removed; in a
   dim interface, focus is the light.
@@ -712,8 +721,13 @@ there; it just stops moving.
 ### Pane (card)
 - `shade` surface, 1px `mist` border, radius `lg`, padding 20px.
 - Hover: surface to `overcast`, `glow-1` in the card's accent.
-- *Lit* variant: a 3px `lantern` bar on the inline-start edge as a real border,
-  for the one item that is in progress. Never more than one per list.
+- *Lit* variant: the Pane rests in a **holder** in `lantern`, for the one item that is in
+  progress. Never more than one per list. The holder is an upright and a foot, like a
+  bookend: 3px, real borders, 5px outside the Pane, so the dark shows between them and
+  nothing moves. It is the same object as in Realis Aero, and it takes the place of a
+  coloured bar down one side.
+- A chosen page in a list has the selected fill and an edge all round, not a holder: the
+  open page is the one that is lit.
 
 ### Trail (where you have walked)
 - Called the **Trail**: the pages walked through, in the order they were walked. One of three
@@ -738,7 +752,8 @@ there; it just stops moving.
 ### Glimmer (notification)
 - **Off by default.** No badges, no red dots, no sound, and nothing at all in the
   hours the person has marked as theirs unless they ask for it.
-- When allowed: a faint `glow-1` on the nav icon, one slow pulse, then rest. The
+- When allowed: a small `skyline` light with a faint `glow-sky` on the nav icon, one slow
+  pulse, then rest. It informs, so it is never `lantern`: that is the one thing to do next. The
   content appears in an `overcast` sheet, radius `xl`, sliding up over 400ms.
 - No Glimmer ever says "you're falling behind", nor counts days.
 
@@ -1002,9 +1017,9 @@ Dim palettes fail accessibly by default. These rules are hard gates:
 
 - Body text at least 4.5:1, large text at least 3:1, on every surface it can sit
   on. Every pairing in sections 3.2 and 3.3 reaches 4.5:1 on `evening`, `shade`
-  and `overcast`; `haze` on `fog` is 4.71:1, the lowest text pair.
+  and `overcast`; `haze` on `fog` is 4.64:1, the lowest text pair at Dusk.
 - Non-text parts (borders, icons, focus rings, control edges) at least 3:1 against
-  the adjacent surface: `mist` gives 3.93, 3.55 and 3.11:1 on the three base
+  the adjacent surface: `mist` gives 4.06, 3.62 and 3.07:1 on the three base
   surfaces.
 - Accents are never the only carrier of meaning: pair with an icon, a label or a
   position.
@@ -1063,12 +1078,14 @@ This is a copy of [`tokens/realis-pale.tokens.css`](tokens/realis-pale.tokens.cs
 source of truth; `npm run check:pale` fails if the two differ.
 
 ```css
-/* Realis Pale tokens, v0.2 (draft).
+/* Realis Pale tokens, v0.5 (draft).
  * Dusk is the default. Late and Deep are dimmer hours of the same names, chosen by
- * data-hour on the root. Last Light is the daytime variant, data-theme="last-light".
+ * data-hour. Last Light is the daytime variant, data-theme="last-light". Both work on
+ * the root and on any element, so one panel can sit in another hour.
  * Components use these names only, so they do not know which hour it is.
- * Contrast of every pair is computed by tools/check-pale.mjs and published in
- * realis-pale.md, section 3.6. */
+ * Contrast of every pair, and the distance between the accents under simulated
+ * colour-vision deficiency, are computed by tools/check-pale.mjs and published in
+ * realis-pale.md, sections 3.3 and 3.6. */
 
 /* Registered so that a change of hour can cross-fade instead of jumping. */
 @property --rp-evening  { syntax: "<color>"; inherits: true; initial-value: #1B2133; }
@@ -1081,59 +1098,20 @@ source of truth; `npm run check:pale` fails if the two differ.
 @property --rp-ash      { syntax: "<color>"; inherits: true; initial-value: #C0BCD0; }
 @property --rp-haze     { syntax: "<color>"; inherits: true; initial-value: #B3AECB; }
 @property --rp-lantern  { syntax: "<color>"; inherits: true; initial-value: #EBC57E; }
-@property --rp-skyline  { syntax: "<color>"; inherits: true; initial-value: #A3BEDA; }
-@property --rp-lichen   { syntax: "<color>"; inherits: true; initial-value: #A9C3A3; }
-@property --rp-rose     { syntax: "<color>"; inherits: true; initial-value: #E3A6A1; }
-@property --rp-wisp     { syntax: "<color>"; inherits: true; initial-value: #BDB0E0; }
+@property --rp-skyline  { syntax: "<color>"; inherits: true; initial-value: #A6CFF1; }
+@property --rp-lichen   { syntax: "<color>"; inherits: true; initial-value: #CADDBC; }
+@property --rp-rose     { syntax: "<color>"; inherits: true; initial-value: #E0A4A0; }
+@property --rp-wisp     { syntax: "<color>"; inherits: true; initial-value: #B6AADB; }
 @property --rp-sky-top  { syntax: "<color>"; inherits: true; initial-value: #2A3558; }
 @property --rp-sky-mid  { syntax: "<color>"; inherits: true; initial-value: #5B4A74; }
 @property --rp-sky-low  { syntax: "<color>"; inherits: true; initial-value: #B8806A; }
 @property --rp-sky-glow { syntax: "<color>"; inherits: true; initial-value: #E8B77A; }
+@property --rp-spark    { syntax: "<color>"; inherits: true; initial-value: #F4DDA6; }
 
+/* What does not change with the hour. */
 :root {
-  /* surfaces: a visible twilight, not black */
-  --rp-evening: #1B2133;
-  --rp-shade: #232A3E;
-  --rp-overcast: #2C3550;
-  --rp-fog: #374262;
-  --rp-mist: #7380A0;
-  /* text: warm paper for reading, pale gold for headings, dusk lilac for what is quieter */
-  --rp-paper: #E9DFCF;
-  --rp-heading: #F3DFAE;
-  --rp-ash: #C0BCD0;
-  --rp-haze: #B3AECB;
-  /* light */
-  --rp-lantern: #EBC57E;
-  --rp-skyline: #A3BEDA;
-  --rp-lichen: #A9C3A3;
-  --rp-rose: #E3A6A1;
-  --rp-wisp: #BDB0E0;
-  --rp-spark: #F4DDA6;
-  /* the sky: decorative, never behind text. Zenith, the violet between, the low rose-amber, and the glow of a sun that has just gone */
-  --rp-sky-top: #2A3558;
-  --rp-sky-mid: #5B4A74;
-  --rp-sky-low: #B8806A;
-  --rp-sky-glow: #E8B77A;
-  --rp-stars: 0.15;
-  /* the dark shapes in the illustrations: people, roofs, doors against a lit sky */
-  --rp-silhouette: #141A2B;
-  /* the label on a filled Lantern and the fill itself, so Last Light can differ */
-  --rp-lantern-fill: #EBC57E;
-  --rp-on-lantern: #1B2133;
-
-  /* the hour scales glow and motion: 1, 0.8, 0.6 and 1, 1.25, 1.5 */
-  --rp-glow-k: 1;
-  --rp-time-k: 1;
   /* a real change of hour takes 20 minutes; a demo can shorten it */
   --rp-fade: 1200s;
-
-  /* glow: light, not shadow */
-  --rp-glow-1: 0 0 12px rgb(233 199 131 / calc(0.14 * var(--rp-glow-k)));
-  --rp-glow-2: 0 0 24px rgb(233 199 131 / calc(0.20 * var(--rp-glow-k)));
-  --rp-glow-3: 0 0 40px rgb(233 199 131 / calc(0.26 * var(--rp-glow-k)));
-  --rp-glow-sky: 0 0 12px rgb(157 186 214 / calc(0.16 * var(--rp-glow-k)));
-  --rp-glow-spark: 0 0 16px rgb(244 221 166 / 0.30);
-  --rp-edge-light: inset 0 1px 0 rgb(232 228 218 / 0.05);
 
   /* type */
   --rp-font-ui: "Source Sans 3", "Noto Sans Arabic", system-ui, sans-serif;
@@ -1148,34 +1126,69 @@ source of truth; `npm run check:pale` fails if the two differ.
   --rp-radius-xl: 24px;
   --rp-target: 44px;
 
-  /* motion */
   --rp-ease: cubic-bezier(0.25, 0.6, 0.3, 1);
-  --rp-fast: calc(200ms * var(--rp-time-k));
-  --rp-base: calc(400ms * var(--rp-time-k));
-  --rp-slow: calc(800ms * var(--rp-time-k));
-  --rp-drift: calc(1400ms * var(--rp-time-k));
 }
 
-:root[data-hour="late"] {
+:root,
+[data-hour="dusk"] {
+  /* surfaces: a visible twilight, not black */
+  --rp-evening: #1B2133;
+  --rp-shade: #232A3E;
+  --rp-overcast: #2C3550;
+  --rp-fog: #374262;
+  --rp-mist: #7380A0;
+  /* text: warm paper for reading, pale gold for headings, dusk lilac for what is quieter */
+  --rp-paper: #E9DFCF;
+  --rp-heading: #F3DFAE;
+  --rp-ash: #C0BCD0;
+  --rp-haze: #B3AECB;
+  /* light: five accents, at least 0.07 apart in OKLab under every simulated deficiency */
+  --rp-lantern: #EBC57E;
+  --rp-skyline: #A6CFF1;
+  --rp-lichen: #CADDBC;
+  --rp-rose: #E0A4A0;
+  --rp-wisp: #B6AADB;
+  --rp-spark: #F4DDA6;
+  /* the sky: decorative, never behind text. Zenith, the violet between, the low rose-amber, and the glow of a sun that has just gone */
+  --rp-sky-top: #2A3558;
+  --rp-sky-mid: #5B4A74;
+  --rp-sky-low: #B8806A;
+  --rp-sky-glow: #E8B77A;
+  --rp-stars: 0.15;
+  /* the dark shapes in the illustrations: people, roofs, doors against a lit sky */
+  --rp-silhouette: #141A2B;
+  /* the label on a filled Lantern and the fill itself, so Last Light can differ */
+  --rp-lantern-fill: #EBC57E;
+  --rp-on-lantern: #1B2133;
+  /* behind a sheet or a question */
+  --rp-scrim: rgb(10 13 24 / 0.62);
+
+  /* the hour scales glow and motion: 1, 0.8, 0.6 and 1, 1.25, 1.5 */
+  --rp-glow-k: 1;
+  --rp-time-k: 1;
+}
+
+[data-hour="late"] {
   --rp-evening: #151A2B; --rp-shade: #1C2236; --rp-overcast: #242B44; --rp-fog: #2E3752; --rp-mist: #6D7A99;
   --rp-paper: #DCD2C2; --rp-heading: #E5D0A0; --rp-ash: #B1AEC2; --rp-haze: #A6A2BD;
-  --rp-lantern: #E4BF78; --rp-skyline: #98B4D0; --rp-lichen: #9FB99A; --rp-rose: #D9A09B; --rp-wisp: #B3A6D6;
+  --rp-lantern: #E4BF78; --rp-skyline: #92C8E9; --rp-lichen: #B7CFB1; --rp-rose: #D79D9A; --rp-wisp: #ACA1CF; --rp-spark: #ECD59D;
   --rp-sky-top: #1A2140; --rp-sky-mid: #35305A; --rp-sky-low: #7A5560; --rp-sky-glow: #B88A6A; --rp-stars: 0.3; --rp-silhouette: #10152A;
-  --rp-lantern-fill: #E4BF78; --rp-on-lantern: #151A2B;
+  --rp-lantern-fill: #E4BF78; --rp-on-lantern: #151A2B; --rp-scrim: rgb(7 9 18 / 0.66);
   --rp-glow-k: 0.8; --rp-time-k: 1.25;
 }
-:root[data-hour="deep"] {
+[data-hour="deep"] {
   --rp-evening: #0F1320; --rp-shade: #151A2A; --rp-overcast: #1C2236; --rp-fog: #252D45; --rp-mist: #66728F;
   --rp-paper: #CCC3B5; --rp-heading: #D4C190; --rp-ash: #A19EB3; --rp-haze: #9793AF;
-  --rp-lantern: #D4B06C; --rp-skyline: #8AA6C0; --rp-lichen: #93AD8F; --rp-rose: #CC928F; --rp-wisp: #A69BC7;
+  --rp-lantern: #D4B06C; --rp-skyline: #81BBE2; --rp-lichen: #A5C1A5; --rp-rose: #C6918E; --rp-wisp: #A095C1; --rp-spark: #DDC78F;
   --rp-sky-top: #10152A; --rp-sky-mid: #1B2040; --rp-sky-low: #55404A; --rp-sky-glow: #7A5A5A; --rp-stars: 0.5; --rp-silhouette: #0A0D18;
-  --rp-lantern-fill: #D4B06C; --rp-on-lantern: #0F1320;
+  --rp-lantern-fill: #D4B06C; --rp-on-lantern: #0F1320; --rp-scrim: rgb(4 5 11 / 0.70);
   --rp-glow-k: 0.6; --rp-time-k: 1.5;
 }
 
 /* Last Light: warm paper at the end of the day. Same role names, new values.
- * Glow is off because a glow on pale paper adds nothing; edges and focus rings carry state. */
-:root[data-theme="last-light"] {
+ * Glow is off because a glow on pale paper adds nothing; edges and focus rings carry state.
+ * It comes after the hours, so an element with both is in Last Light. */
+[data-theme="last-light"] {
   --rp-evening: #ECE8DF;   /* linen */
   --rp-shade: #F5F2EA;     /* parchment */
   --rp-overcast: #DDD8CC;  /* stone */
@@ -1186,28 +1199,67 @@ source of truth; `npm run check:pale` fails if the two differ.
   --rp-ash: #444E60;       /* ink-soft */
   --rp-haze: #5B6577;      /* ink-faint */
   --rp-lantern: #7C5410;   /* amber */
-  --rp-skyline: #2C5780;   /* sky */
-  --rp-lichen: #3F6A3F;    /* moss */
-  --rp-rose: #8A3F3B;      /* clay */
-  --rp-wisp: #5B4B8A;
+  --rp-skyline: #304E67;   /* sky */
+  --rp-lichen: #3C7253;    /* moss */
+  --rp-rose: #7F3339;      /* clay */
+  --rp-wisp: #5C4D91;
+  --rp-spark: #7C5410;     /* a light point cannot be lighter than the page, so it is amber */
   --rp-sky-top: #EAD9C4; --rp-sky-mid: #F0CFAF; --rp-sky-low: #F0B88C; --rp-sky-glow: #F7D9A8; --rp-stars: 0; --rp-silhouette: #2A2F3D;
   --rp-lantern-fill: #E9C783;
   --rp-on-lantern: #1D2432;
+  --rp-scrim: rgb(29 36 50 / 0.50);
   --rp-glow-k: 0;
   --rp-time-k: 1;
 }
 
+/* Derived tokens. They read the tokens above, so they are declared on every element
+ * that can set an hour: declared on the root alone, a Deep panel would keep Dusk's glow. */
+:root,
+[data-hour],
+[data-theme="last-light"] {
+  /* roles */
+  --rp-selected-fill: var(--rp-fog);
+  --rp-selected-edge: var(--rp-lantern);
+  --rp-selected-muted: var(--rp-ash);   /* haze falls to 4.13:1 on stone */
+  --rp-disabled-fill: var(--rp-shade);
+  --rp-disabled-text: var(--rp-haze);
+  --rp-disabled-edge: var(--rp-mist);   /* drawn dashed; a disabled control is never faded */
+
+  /* glow: light, not shadow */
+  --rp-glow-1: 0 0 12px rgb(233 199 131 / calc(0.14 * var(--rp-glow-k)));
+  --rp-glow-2: 0 0 24px rgb(233 199 131 / calc(0.20 * var(--rp-glow-k)));
+  --rp-glow-3: 0 0 40px rgb(233 199 131 / calc(0.26 * var(--rp-glow-k)));
+  --rp-glow-sky: 0 0 12px rgb(157 186 214 / calc(0.16 * var(--rp-glow-k)));
+  --rp-spark-k: min(1, 100 * var(--rp-glow-k));   /* a Spark is as bright at Deep as at Dusk, and off with the glow */
+  --rp-glow-spark: 0 0 16px rgb(244 221 166 / calc(0.30 * var(--rp-spark-k))), 0 0 28px 6px rgb(244 221 166 / calc(0.28 * var(--rp-spark-k)));
+  --rp-edge-light: inset 0 1px 0 rgb(232 228 218 / 0.05);
+
+  /* motion */
+  --rp-fast: calc(200ms * var(--rp-time-k));
+  --rp-base: calc(400ms * var(--rp-time-k));
+  --rp-slow: calc(800ms * var(--rp-time-k));
+  --rp-drift: calc(1400ms * var(--rp-time-k));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root { --rp-time-k: 0.5; --rp-fade: 0.01s; }
+  :root, [data-hour], [data-theme="last-light"] { --rp-time-k: 0.5; --rp-fade: 0.01s; }
 }
 
 /* More contrast: surfaces flatten, borders go to the text colour, glows become borders. */
 @media (prefers-contrast: more) {
-  :root { --rp-mist: var(--rp-paper); --rp-glow-k: 0; }
+  :root, [data-hour], [data-theme="last-light"] { --rp-mist: var(--rp-paper); --rp-glow-k: 0; }
 }
 
+/* Forced colors: the names a drawing uses for fill and stroke need system colours,
+ * because the browser replaces an element's colours but not a shape's. */
 @media (forced-colors: active) {
-  :root { --rp-glow-k: 0; }
+  :root, [data-hour], [data-theme="last-light"] {
+    --rp-evening: Canvas; --rp-shade: Canvas; --rp-overcast: Canvas; --rp-fog: Canvas; --rp-mist: CanvasText;
+    --rp-paper: CanvasText; --rp-heading: CanvasText; --rp-ash: CanvasText; --rp-haze: CanvasText;
+    --rp-lantern: CanvasText; --rp-skyline: CanvasText; --rp-lichen: CanvasText; --rp-rose: CanvasText; --rp-wisp: CanvasText; --rp-spark: CanvasText;
+    --rp-lantern-fill: ButtonFace; --rp-on-lantern: ButtonText; --rp-glow-k: 0;
+    --rp-selected-edge: Highlight; --rp-disabled-text: GrayText; --rp-disabled-edge: GrayText;
+  }
 }
 ```
 
@@ -1224,7 +1276,7 @@ marks while keeping a pale amber fill.
   "color": {
     "surface": { "evening": { "$value": "#1B2133", "$type": "color" }, "shade": { "$value": "#232A3E", "$type": "color" } },
     "text": { "paper": { "$value": "#E9DFCF", "$type": "color" }, "heading": { "$value": "#F3DFAE", "$type": "color" }, "ash": { "$value": "#C0BCD0", "$type": "color" } },
-    "light": { "lantern": { "$value": "#EBC57E", "$type": "color" }, "skyline": { "$value": "#A3BEDA", "$type": "color" } }
+    "light": { "lantern": { "$value": "#EBC57E", "$type": "color" }, "skyline": { "$value": "#A6CFF1", "$type": "color" } }
   },
   "shadow": { "glow-1": { "$value": { "color": "rgba(233, 199, 131, 0.14)", "offsetX": "0px", "offsetY": "0px", "blur": "12px", "spread": "0px" }, "$type": "shadow" } }
 }
@@ -1242,14 +1294,14 @@ What was done:
 
 - **Contrast**: every pair in sections 3.2, 3.3, 3.5 and 3.6 is computed from the
   token file, `tokens/realis-pale.tokens.css`, by `tools/check-pale.mjs`, and the
-  figures printed in section 3.6 are checked against that computation, so the
+  values and figures printed in sections 3.3, 3.5 and 3.6 are checked against that computation, so the
   document and the tokens cannot drift apart without the check failing.
 - **A specimen**, [`specimen/pale.html`](specimen/pale.html), built from the
   tokens: the three hours and Last Light, Follow my evening, the hero scene, the
   parts (Lantern, Pane, Wick, Glimmer, Trail), the Bench, the Notebook with Write and Read and threads, Keeps, the Graph with its Trail and
   List views, the Spark, Tidy and Undo, and the Sketch. Illustrations are drawn in code
   from the tokens ([`specimen/pale-art.html`](specimen/pale-art.html)).
-- **188 checks in a real browser** (`npm run check:pale`), described in section 20.
+- **261 checks in a real browser** (`npm run check:pale`), described in section 20.
   They were tested against defects: a text colour dimmed below 4.5:1, Sparks that
   stack, a second Lantern, a count written next to a link, and a removed focus ring
   each make them fail. The check also found a wrong figure in this document (6.48
@@ -1263,9 +1315,8 @@ What has **not** been done, and should not be assumed:
 - **Dim readability outdoors is untested.** The numbers say a screen *can* be
   read; they say nothing about reading it in real evening light, at low
   brightness, with tired eyes. That needs people and devices.
-- **Colour-vision simulation has not been run** on the accents. The accents are
-  never the only carrier of meaning by rule, but their separability under
-  deuteranopia and protanopia has not been measured.
+- **Colour vision is simulated, not observed.** The accents are measured with the simulation the
+  Aero checks use, at full severity. No one with a colour-vision deficiency has looked at them.
 - **The pressure-free rules (section 14) are commitments.** They can be verified
   only in a product, with real accounts, by checking what is sent and shown.
 - **The hours are built and checked, not judged.** Dusk, Late and Deep pass the
@@ -1313,7 +1364,7 @@ What has **not** been done, and should not be assumed:
 - [x] Reduced-motion variants: no breath, a still Spark, transitions of 100ms or less
 - [x] Last Light passes the same contrast gates in a computed check, in CI
 - [ ] Lower-brightness mode: contrast computed and passing before release
-- [ ] Colour-vision simulation run on `lantern`, `skyline`, `lichen`, `rose`, `wisp`
+- [x] Colour-vision simulation run on `lantern`, `skyline`, `lichen`, `rose`, `wisp`
 - [ ] The pressure-free rules written as acceptance tests for the product
 - [x] Hour control and *Follow my evening*, with the 20-minute cross-fade and a manual
       override (checked with a controlled clock)
@@ -1326,7 +1377,7 @@ What has **not** been done, and should not be assumed:
       the specimen; a product has to keep it so)
 - [ ] Export in a plain open format, complete, and importable (rules 11 and 16)
 - [ ] A large-graph view: a local graph, readable labels, search
-- [ ] Interviews with people who study alone late, before v0.3
+- [ ] Interviews with people who study alone late, before this leaves draft
 
 ---
 
@@ -1338,8 +1389,10 @@ evening* moves the light with the clock (use the demo clock to watch it). The
 illustrations are on [`specimen/pale-art.html`](specimen/pale-art.html). Everything a
 person types stays in the browser.
 
-`npm run check:pale` runs **188 checks**: the contrast of every token pair in every
-hour; that the figures printed in section 3.6 are the computed ones and that the CSS
+`npm run check:pale` runs **261 checks**: the contrast of every token pair in every
+hour; that every two accents stay apart under simulated colour-vision deficiency; that an hour
+set on one element reaches its colours, glow and motion; that the figures printed in sections
+3.3, 3.5 and 3.6 are the computed ones and that the CSS
 block in section 17 is the token file; that the sky stays lit and warm at the horizon at
 every hour, in the tokens and in the painted picture; that text uses several colours and
 never pure white; 4.5:1 for every
@@ -1368,5 +1421,5 @@ and two phone renders. They are regenerated by `node tools/capture-pale.mjs`.
 
 ---
 
-*Realis Pale v0.2: a small light, kept on. Derived from Ednocte v0.2. Vision
+*Realis Pale v0.5: a small light, kept on. Derived from Ednocte v0.2. Vision
 holder and author: Naji Zouiti.*

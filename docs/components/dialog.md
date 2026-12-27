@@ -1,7 +1,7 @@
 ---
 title: "Dialog"
 description: "A dialog interrupts the flow for one decision: solid over a scrim, focus on the safest answer, and Escape always leaves it."
-version: "0.6"
+version: "0.7"
 ---
 
 > Index of all pages for agents: [llms.txt](../../llms.txt)

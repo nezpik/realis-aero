@@ -278,7 +278,7 @@ for (const [d, h] of [['comfortable', '36px'], ['compact', '28px'], ['touch', '4
 
 // The slot tables and layer table: every utility is generated and points at the token its row names.
 const esc = c => c.replace(/[^\w-]/g, '\\$&');
-const rule = cls => (css.full.match(new RegExp(`\\.${esc(cls)}\\s*\\{([^}]*)\\}`)) || [])[1];
+const rule = cls => [...css.full.matchAll(new RegExp(`\\.${esc(cls)}(?:::before)?\\s*\\{([^}]*)\\}`, 'g'))].map(m => m[1]).join(' ') || undefined;
 for (const u of UTIL) { const r = rule(u.cls); check(!!r && r.includes(`var(${u.token})`), `${u.page}: ${u.cls} is generated and uses ${u.token}`, r ? r.trim().slice(0, 120) : 'no rule'); }
 for (const u of LAYER_UTILS) check(!!rule(u.cls), `${u.page}: ${u.cls} is generated`);
 
@@ -291,6 +291,7 @@ const readRoles = (page, rootSel, wrapper, roles, side) => page.evaluate(([rootS
     if (!e) return null;
     const c = getComputedStyle(e), b = e.getBoundingClientRect(), o = {};
     for (const p of PROPS) o[p] = c[p];
+    const h = getComputedStyle(e, '::before'); o.holder = h.content === 'none' || h.position !== 'absolute' ? 'none' : [h.borderInlineStartWidth, h.borderInlineStartStyle, h.borderInlineStartColor, h.borderBlockEndWidth, h.borderBlockEndColor, h.borderTopWidth, h.borderEndStartRadius, h.insetInlineStart, h.insetBlockEnd, h.width, h.height].join(' ');
     if (r[2] && r[2].includes('h')) o.height = Math.round(b.height * 100) / 100;
     if (r[2] && r[2].includes('w')) o.width = Math.round(b.width * 100) / 100;
     return o;
@@ -308,7 +309,7 @@ for (const theme of ['light', 'dark', 'outdoor']) {
   for (const e of EX) {
     const a = await readRoles(specimens[e.file], e.root, null, e.roles, 1), c = await readRoles(mine, null, e.id, e.roles, 0);
     const diffs = []; let compared = 0;
-    e.roles.forEach((r, i) => { if (!a[i]) { if (c[i]) diffs.push(`${r[0]}: the example has an element the specimen lacks`); return; } if (!c[i]) return diffs.push(`${r[0]}: the example has no such element`); compared++; for (const p of [...PROPS, 'height', 'width']) if (a[i][p] !== undefined && norm(a[i], p) !== norm(c[i], p)) diffs.push(`${r[1]} ${p}: specimen ${norm(a[i], p)}, example ${norm(c[i], p)}`); });
+    e.roles.forEach((r, i) => { if (!a[i]) { if (c[i]) diffs.push(`${r[0]}: the example has an element the specimen lacks`); return; } if (!c[i]) return diffs.push(`${r[0]}: the example has no such element`); compared++; for (const p of [...PROPS, 'holder', 'height', 'width']) if (a[i][p] !== undefined && norm(a[i], p) !== norm(c[i], p)) diffs.push(`${r[1]} ${p}: specimen ${norm(a[i], p)}, example ${norm(c[i], p)}`); });
     check(diffs.length === 0 && compared >= e.min, `${e.id} on its page is computed the same as the specimen (${theme}): ${compared} elements`, diffs.slice(0, 4).join(' | ') || `only ${compared} compared`);
     if (e.focus) {
       const ring = (pg, sel) => pg.evaluate(sel => { document.querySelector(sel).focus({ focusVisible: true }); const c = getComputedStyle(document.querySelector(sel).parentElement); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' '); }, sel);

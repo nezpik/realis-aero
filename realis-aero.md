@@ -1,6 +1,6 @@
-# Realis Aero Design System v0.6
+# Realis Aero Design System v0.7
 
-**Version**: 0.6  
+**Version**: 0.7  
 **Date**: December 2026 (v0.5: November 2026, v0.4: November 2026, v0.3: October 2026, v0.2: May 2026)  
 **Vision Holder**: Naji Zouiti  
 **Purpose**: Product-ready UI/UX, brand, and implementation specification for a feasible-future aesthetic.  
@@ -303,7 +303,7 @@ Every one of these exists because a measured pair needed it.
 | **action-primary-hover** | `#0D2F45` | `#2D6F8E` | Hover and selected emphasis |
 | **focus-ring** | `#B87912` | `#F3C766` | High-visibility solar focus |
 | **focus-ring-on-selected** | `#A86E10` | `#F3C766` | Focus on a selected item (v0.4: solar-700 measured 2.94:1 there) |
-| **selected-edge** | `#174A63` | `#9CC6D8` | The 3px leading bar of a selected item (v0.4) |
+| **selected-edge** | `#174A63` | `#9CC6D8` | [The holder](#the-holder) of a selected item, and the box and tick of a selected row |
 | **text-on-action** | `#FFFEFA` | `#FFFEFA` | Label on a filled action (v0.4) |
 | **action-danger / hover** | `#9A4A3D` / `#85402F` | `#9A4A3D` / `#85402F` | Destructive fill (v0.4) |
 | **energy** | `#D79520` | `#F3C766` | Generation, progress, sunlight, instrument highlight |
@@ -390,7 +390,7 @@ Depth is communicated by tone first, then hairline, then shadow. Each layer has 
 - **Table rows keep one height**: a list inside a cell (tags, groups, assignees) stays on one line, shows the first items and a "+N" toggle, and opens a detail row in the inset band below, grouped by meaning (e.g. members by team). The toggle keeps the same label open or closed and the detail never widens the columns, so nothing re-flows. A remainder of one is shown rather than "+1"; items matching the current search come first and are outlined.
 - **Dense grids may identify cells by structure**: editable cells in a data-entry grid use an inset fill with a card edge, the control edge on hover and the solar ring on focus, so 35 rows do not turn into a wall of dark borders.
 
-**Dark rail details**: labels graphite-100; strong labels white; hover white 6%; active `rgba(156, 198, 216, 0.18)` with a 3px aero-blue-300 bar; focus ring solar-300; role pill aero-blue-300 on the active tint; dividers white 10%.
+**Dark rail details**: labels graphite-100; strong labels white; hover white 6%; active `rgba(156, 198, 216, 0.18)` resting in an aero-blue-300 [holder](#the-holder); focus ring solar-300; role pill aero-blue-300 on the active tint; dividers white 10%.
 
 ### Domain Semantics: Mapping the Palette to a Product
 
@@ -571,12 +571,12 @@ The specimen's anatomy panel has a switch for each layer, so what each contribut
 | **Clear** | `rgba(255, 254, 250, 0.58)` | 8px | `rgba(255, 254, 250, 0.42)` | A lens over a small readout: compact controls, live labels (their text on a small plate) | gray 206–255 / 0–105 |
 | **Frosted** | `rgba(242, 235, 221, 0.72)` | 14px, saturate 1.12 | `rgba(255, 254, 250, 0.42)` | Panels over imagery or moving content | gray 230–255 / 0–138 |
 | **Dense hardware** | `rgba(7, 29, 43, 0.72)` | 18px, saturate 1.12 | `rgba(156, 198, 216, 0.28)` | Dark instrument panels over imagery. A dark subtree (`data-theme="dark"`), except in outdoor | — / 0–215 |
-| **Alert** | `rgba(255, 254, 250, 0.78)` | 12px | `rgba(255, 254, 250, 0.42)` plus the state's 3px leading edge | Notices and maintenance messages over moving content | gray 161–255 / 0–162 |
+| **Alert** | `rgba(255, 254, 250, 0.78)` | 12px | `rgba(255, 254, 250, 0.42)`; the plate rests in a holder in the state's colour | Notices and maintenance messages over moving content | gray 161–255 / 0–162 |
 | **Reduced transparency surface** | the solid surface | none | the card hairline | The fallback for every other row | — |
 
 - **Light values are shown**; dark tints are the same alphas on `aero-blue-900` (dense on `#030E16`), and every value is in the token file.
 - **The envelope** is the range of backdrop grays (0 black, 255 white) over which *every* text role would reach 4.5:1 if it were laid on that variant bare. It is printed by `npm run check:tokens`. It is why bare glass carries no text: no variant covers the backdrops that photographs and live data actually contain.
-- **An alert's colour comes from the state system**, as a real 3px border, not from a coloured glass border.
+- **An alert's colour comes from the state system**, as the [holder](#the-holder) its plate rests in, not from a coloured glass border. It is on the plate because that is the ground whose contrast is known.
 - **Each tint's alpha is its `opacity-glass-*` token**, and a check fails if they differ.
 
 #### The Reading Plate
@@ -655,8 +655,8 @@ System lines drawn on the glass, under the plates and over the tint. They are wh
 | **Live** | Clear, lines at idle, one pulse on a fresh reading | The live label and mark |
 | **Stale** | A haze under the plates (`glass-haze`); lines drop to 10% and stop | The clock mark and the age on the plate |
 | **Offline** | Solid and recessed, no light, no lines, no shadow ("Offline wins over glass") | The offline label and mark |
-| **Maintenance** | A seam and four corner fasteners in `glass-seam` (umber), and the 3px leading edge | The nut mark and the who-and-when label |
-| **Warning, error** (alert glass) | The 3px leading edge in the state's colour, as a real border | The warning or error mark and message on the plate |
+| **Maintenance** | A seam and four corner fasteners in `glass-seam` (umber), and the first plate rests in a holder | The nut mark and the who-and-when label |
+| **Warning, error** (alert glass) | The first plate rests in a holder in the state's colour, a real border | The warning or error mark and message on the plate |
 | **Degraded, success, uncertain** | Nothing: the plate carries them | The state system, on the plate |
 
 A fogged pane for stale data is a deliberate use of the glass metaphor: you can still read it, and you can see that you are looking through something. The seam and fasteners say "this panel is serviceable", which is what Repairable Beauty asks of a module under maintenance. Neither is ornament, because each repeats a label.
@@ -707,8 +707,8 @@ The seven required product states, plus paused. These describe a system, a subsy
 | **Paused** | Two bars | "Paused · 34 updates pending" | None | Neutral |
 | **Stale** | Clock | "Stale · 18 min" (the age is required) | Dashed border in the control tone; value in secondary text | Neutral |
 | **Offline** | Circle with a slash | "Offline · last sync 13:44" | Inset fill, no shadow, no glass; value in secondary text | Neutral |
-| **Degraded** | Half-filled circle | "Degraded · 71% of expected" | 3px leading edge | Solar |
-| **Maintenance** | Hexagonal nut | "Maintenance · scheduled 16:00" (who and when) | 3px leading edge | Umber |
+| **Degraded** | Half-filled circle | "Degraded · 71% of expected" | The holder | Solar |
+| **Maintenance** | Hexagonal nut | "Maintenance · scheduled 16:00" (who and when) | The holder | Umber |
 | **Success** | Circle with a check, outlined | "Verified · saved 14:02" | None | Bio green |
 | **Uncertain** | Dotted circle with a question mark | "Uncertain · sensor drift" (the reason is required) | 2px dotted border; value prefixed "≈" | Neutral |
 
@@ -740,13 +740,13 @@ A product state describes a surface; data quality describes one value. Both can 
 | State | Treatment | Family |
 |---|---|---|
 | **Hover** | `surface-hover` fill | Neutral |
-| **Selected** | `surface-selected` fill and a 3px leading bar in `selected-edge`; muted text and the focus ring re-point | Aerospace blue |
+| **Selected** | `surface-selected` fill, resting in a [holder](#the-holder) in `selected-edge` (rows chosen several at a time have a tick instead); muted text and the focus ring re-point | Aerospace blue |
 | **Focus** | 2px solar ring, offset 2px outside the element (inset inside list rows). Never removed, never a fill. | Solar |
 | **Editable** | Surface fill with a 1px control edge (3:1) | Neutral |
 | **Read-only / computed** | No edge; takes the surface it sits on | Neutral |
 | **Unsaved** | A filled ink dot after the field's label, and "Unsaved · was …" under the field | Ink |
 | **Queued (offline)** | The unsaved dot, plus an up-arrow mark and "Queued · syncs when the network returns" | Ink |
-| **Error** | Coral control edge with a 3px leading edge; filled circle with an exclamation mark; a message that says how to fix it | Signal coral |
+| **Error** | Coral control edge resting in a coral [holder](#the-holder); filled circle with an exclamation mark; a message that says how to fix it | Signal coral |
 | **Warning** | Solar control edge; outlined triangle; a message. The value is allowed. | Solar |
 | **Info** | Outlined circle with an "i" | Aerospace blue |
 | **Disabled** | `disabled-fill` and `disabled-text`, card-tone edge. Never reduced opacity. The control stays focusable (`aria-disabled="true"`, not the native attribute) and its reason is tied to it with `aria-describedby`. | Neutral |
@@ -755,9 +755,9 @@ A product state describes a surface; data quality describes one value. Both can 
 
 Realis Aero has more meanings than families, so some states share a colour. These rules keep them apart.
 
-- **Focus, warning and degraded are all solar.** They differ by shape: focus is always an offset ring and nothing else; warning is always a triangle with a border *on* the control; degraded is always a half-filled circle with a leading edge on a card. Solar is never a fill behind text for any of them.
+- **Focus, warning and degraded are all solar.** They differ by shape: focus is always an offset ring and nothing else; warning is always a triangle with a border *on* the control; degraded is always a half-filled circle on a card that rests in the holder. Solar is never a fill behind text for any of them.
 - **Unsaved is ink, not solar.** A screen full of edits must not look like a screen full of warnings.
-- **Selected, info and the primary action are all aerospace blue.** Selected is a pale fill with a bar; info is an outlined mark with text; primary is a filled button. Blue text on its own always means a link or info, never selection.
+- **Selected, info and the primary action are all aerospace blue.** Selected is a pale fill with a holder or a tick; info is an outlined mark with text; primary is a filled button. Blue text on its own always means a link or info, never selection.
 - **Live and success are neighbours in hue** and close under colour-vision deficiency. Live is a ring with a centre and a time; success is a check and a past-tense word.
 - **Stale, uncertain and forecast are all neutral.** Stale is dashed and has an age; uncertain is dotted and has a reason; forecast is a dotted line with a band, in charts only.
 - **Maintenance is not a fault.** Umber with a nut means planned work; coral with a filled circle means something broke.
@@ -766,6 +766,35 @@ Realis Aero has more meanings than families, so some states share a colour. Thes
 - **A disabled primary loses its fill.** A filled button looks actionable, and disabled text on aerospace blue is unreadable.
 - **On a selected item, re-point; do not override.** `text-muted` becomes `text-muted-on-selected` and the focus ring becomes `focus-ring-on-selected`, once, on the selected element.
 - **Edges are borders, and only where the state is.** A state edge is drawn with `border`, never `box-shadow`, and no transparent edge is reserved on items that do not have the state: forced colors removes shadows and paints transparent borders.
+- **One coloured bar down one side is not used**, for any state. What needs that weight rests in [the holder](#the-holder).
+
+### The Holder
+
+What needs weight rests in a **holder**: an upright and a foot, like a bookend, with a sliver of light between it and the card. It takes the place of the bold coloured bar down one side, which every dashboard has and which says nothing about where it came from. A bookend is a real, repairable thing with one job: it holds what you are using, or what needs mending.
+
+- **It means one of two things.** *This is where you are*: the current place in the rail, the selected item of a list, the line being read, the part of a sheet its readers need first. *This needs care*: a degraded or maintenance card, a field that is wrong, a conflict, a plate that carries a warning. The colour is the reason's, and a mark or words always say the reason too.
+- **One at a time.** Rows chosen several at a time have a fill and a tick, because fifty holders hold nothing. Focus is a ring and never a holder.
+- **It is a real border**: `stroke-state` (3px) on two sides, so forced colors keeps it, and it mirrors right to left.
+- **It takes no room.** It is drawn outside the content's box, so nothing moves when it arrives or leaves.
+
+| Where | Gap to the edge | Upright | Foot | Corner |
+|---|---:|---|---|---|
+| **A card** | 5px outside | 62%, 104px at most | 40%, 52px at most | the card's, plus 4px |
+| **A low control, a plate, the rail** | 0, closed up on the edge | 70% | 20px | `radius-sm` |
+| **A row from edge to edge** | 4px inside | 60% | 20px | `radius-xs` |
+
+On a low control it closes up so it stays clear of the focus ring. On glass it is on the plate, never on the bare edge, because only the plate's contrast is known.
+
+```css
+.held { position: relative; --holder: var(--color-selected-edge); --holder-out: 5px; }
+.held::before { content: ""; position: absolute; box-sizing: border-box; pointer-events: none;
+  inset-block-end: calc(-1 * (var(--holder-out) + 1px)); inset-inline-start: calc(-1 * (var(--holder-out) + 1px));
+  block-size: min(62%, 104px); inline-size: min(40%, 52px);
+  border: 0 solid var(--holder); border-block-end-width: var(--stroke-state); border-inline-start-width: var(--stroke-state);
+  border-end-start-radius: calc(var(--radius-lg) + 4px); }
+```
+
+The specimen's is [`specimen/holder.css`](specimen/holder.css), which lists every place that has one. In Tailwind it is `held`, or `held-close` on a low control, with its colour in `holder-*`.
 
 ### State Tokens
 
@@ -858,7 +887,7 @@ In dark, higher layers are lighter, the inset is recessed darker, and the rail i
 | **L1 Canvas** | `background` | `#071D2B` | — |
 | **L2 Card** | `surface` + `border-card` `#2A546C` | `#0D2F45` | 1.24:1 vs canvas |
 | **L3 Inset** | `surface-inset` | `#092437` | 1.14:1 vs card |
-| **Selected** | `surface-selected` + bar `#9CC6D8` | `#174A63` | 1.45:1 vs card; bar 5.23:1 on its fill |
+| **Selected** | `surface-selected` + holder or tick `#9CC6D8` | `#174A63` | 1.45:1 vs card; holder and tick 5.23:1 on its fill |
 | **L4 Overlay** | solid `surface` over `scrim` `rgba(0, 0, 0, 0.55)` | `#0D2F45` | — |
 
 - **Control edge** `#6F93A6`: 4.24:1 on a card, 4.85:1 on an inset.
@@ -950,7 +979,7 @@ Navigation should feel like an instrument panel: clear, stable, spatially consis
 
 - **Desktop**: Left side rail for persistent systems; top bar for global status and account.
 - **Mobile**: Bottom navigation for primary sections; avoid more than five items.
-- **Active state**: Aerospace-blue accent bar plus label weight change; reserve teal/cyan for live system indicators. On the dark rail (v0.3) the bar is aero-blue-300 over a pale blue tint.
+- **Active state**: An aerospace-blue [holder](#the-holder) plus label weight change; reserve teal/cyan for live system indicators. On the dark rail (v0.3) the holder is aero-blue-300 over a pale blue tint.
 - **Desktop rail (v0.3)**: solid aero-blue-900, the L0 layer of the tonal ladder.
 - **System status**: Global sync, offline, maintenance, or alert state must be visible without opening a menu.
 - **Breadcrumbs**: Use for deep technical or settings flows.
@@ -1011,13 +1040,14 @@ Tables are where Realis Aero's promise of "measured, not decorative" is tested h
 |---|---|
 | **Toolbar** | Above the table: **Columns**, **Reset layout** and **Discard unsaved**, and a polite status line that announces what each action did. |
 | **Header** | Inset surface, sticky, uppercase caption. A first row names the **column groups** (Identity, Output, Health, Control); the second names the columns. A group with no visible column loses its header. |
-| **Key column** | The identifying column is frozen at the inline start, stays in view when the table scrolls sideways, and always shows. It also holds the marker slot. |
+| **Key column** | The identifying column is frozen at the inline start, stays in view when the table scrolls sideways, and always shows. It also holds the selection box and the marker slot. |
+| **Selection box** | A 16px box before the marker slot on every row, with a tick when the row is selected; a press on it (24px and more of target) does what Space does. Rows are chosen several at a time, so they have a tick and not a holder. It is hidden from assistive technology, which hears `aria-selected`. |
 | **Marker slot** | A fixed one-mark-wide slot before the key, on every row, so names align whether or not a row has a state (see [Live Values and Data Quality](#live-values-and-data-quality)). |
 | **Rows** | One height in each density (`density-row-h`), a card-tone hairline between rows, hover on `surface-hover`. |
 | **Numbers** | Aligned to the end of the cell, tabular and isolated for right to left, with the unit in the column header rather than repeated in every cell. |
 | **Paths and IDs** | Truncated in the middle: see [Truncation](#truncation). |
 | **State** | A text label in its state colour with the mark in the slot; the row's edge is a real border only where the state has one. |
-| **Selected row** | `surface-selected` with the 3px leading bar; muted text re-points as elsewhere. |
+| **Selected row** | `surface-selected` and a tick in its box; muted text re-points as elsewhere. |
 | **Range** | Every cell of a range has the selected fill **and** its own 1px outline, so a range inside selected rows does not vanish. |
 | **Editable cells** | Identified by structure: a surface fill with a control edge, inset in the cell, while read-only and computed cells have neither. |
 | **Footer** | Always states the limit, the selection, the unsaved edits, the sort and the range: "Showing 8 of 1,240 · 1 selected · 0 unsaved · sorted by Asset (ascending) · range 2 × 2". A status line shows the mode and position: "NAV · Heat pump 2 · Control › Limit kW". |
@@ -1125,7 +1155,7 @@ A working notebook is one of the most feasible, repairable tools there is: a mar
 | **Ruled lines** | 1px `border-subtle` at the foot of each 28px line, drawn *behind* the text and scrolling with it |
 | **Writing text** | 15px on a 28px line (the line pitch), primary text colour, no box, no inner border |
 | **Heading line** | The sheet's main field (the title or subject of the entry): body-lg, weight 520, a single 1px control-tone underline instead of a box |
-| **Highlighted part** | At most one per sheet, for the part its audience reads first: inset tone with a 3px `selected-edge` bar drawn as a real border |
+| **Highlighted part** | At most one per sheet, for the part its audience reads first: inset tone, resting in a [holder](#the-holder) in `selected-edge` |
 | **Secondary fields** | Offered on demand as a link line ("+ Add a public title", "+ Attach a file") that reveals the field and moves focus into it |
 
 The line pitch and the text size are those of a notebook, so they **do not change with the density**; the controls around the sheet do (see [Density](#density)).
@@ -1136,14 +1166,14 @@ The line pitch and the text size are those of a notebook, so they **do not chang
 - **Lists continue**: Enter at the end of a line starting `1.`, `1)`, `-`, `*` or `•` starts the next item (`2. `, `2) `, `- `); Enter on an empty item ends the list and removes its marker. Anywhere else (the middle of a line, Shift+Enter, a line that is not a list item) Enter is a plain new line. The caret ends at the end of the new marker.
 - **Quick picks**: frequent values sit as chips above a part (for an activity type: Inspection, Repair, Calibration, Review). A chip adds its value to the text, or removes it if it is already there; the text stays free, and typing a value presses its chip. Chips are as tall as the density's control height (36px, 28px or 44px).
 - **Placeholders are questions or instructions, in italics**: "What should be true when this work is finished?", "start with “1.”". Never example content that could read as already written.
-- **Focus** is a 2px bar on the part's inner edge, in `selected-edge`, drawn as a **real border taken out of the part's padding**, so the text does not move and forced colors keeps it. The part's margin label turns `state-info-text` at the same time, so focus is shown by shape as well as colour. The **highlighted part** already has its 3px bar, so focus there is the standard 2px solar ring, inset. The writing field has no outline of its own: the bar and the ring are its focus indicator.
+- **Focus** is the standard 2px solar ring, 4px outside the writing itself, so the text does not move and forced colors keeps it. The part's margin label turns `state-info-text` at the same time, so the eye finds the part from its name too. The highlighted part has the same ring and keeps its holder: the ring says where the keyboard is, the holder says what to read first.
 - **Progress without pressure**: a single line ("3 of 6 parts filled, all optional") instead of "optional" on every part, counting only parts with writing in them; a character counter appears from 80% of a limit.
 - **Validation**: inline, under the part, in danger text; the control edge turns coral; the field is `aria-invalid` and described by its error. Submitting names every problem and moves focus to the first one in reading order: the setup bar first, then the sheet.
 
 #### Variants
 
 - **Writing**: as above, inside the [Writing Workspace](#writing-workspace).
-- **Reading (pages)**: the same sheet, one page per day or group. Each item is one **fixed-height ruled line** (56px): who and where in the margin (150px, with its rule), the subject on the line, its state at the end as a text label with a mark. The full text opens in a side pane; lines never expand in place, and selecting one never changes any line's height. The pages are a listbox: one tab stop, arrow keys across pages, Home and End, Enter or a click to select, a double click to edit. The selected line has the 3px bar and a selected tone.
+- **Reading (pages)**: the same sheet, one page per day or group. Each item is one **fixed-height ruled line** (56px): who and where in the margin (150px, with its rule), the subject on the line, its state at the end as a text label with a mark. The full text opens in a side pane; lines never expand in place, and selecting one never changes any line's height. The pages are a listbox: one tab stop, arrow keys across pages, Home and End, Enter or a click to select, a double click to edit. The selected line rests in the holder and has a selected tone.
 - **Print**: colour drops out (black text, hairline rules, white paper, whatever the screen theme); each item avoids page breaks; the sheet ends with a signature or approval box about 70mm by 24mm. A printed sheet must photocopy and take a signature.
 
 #### Do / Don't
@@ -1156,15 +1186,15 @@ The line pitch and the text size are those of a notebook, so they **do not chang
 | Let parts grow and the page scroll | Fixed-height boxes with their own scrollbars |
 | Keep setup (who, when) out of the page | Mix pickers and calendars into the writing column |
 | Highlight one part at most | Colour every part differently |
-| Draw focus and highlight bars as borders | Draw them as `box-shadow`: forced colors removes them |
-| Use semantic tokens for the label, the bars and the links | Use `aero-blue-*` primitives: they are 1.45:1 in dark |
+| Draw focus as an outline and the holder as borders | Draw them as `box-shadow`: forced colors removes them |
+| Use semantic tokens for the label, the holder and the links | Use `aero-blue-*` primitives: they are 1.45:1 in dark |
 
 #### Ruled Sheet Accessibility
 
 - Every part has a real `<label for>` (the margin label), so it is named without its placeholder.
 - Ruled lines and the margin rule are decoration, not information; they sit behind the text and never lower its contrast. The rule is 1px at the foot of a 28px line, below the descenders of a 15px face.
 - Placeholders use the muted token (4.5:1 or better); italics are a second cue that they are not content.
-- The focus indicator is a border or an outline, never a shadow, so it survives forced colors, and its colour reaches 3:1 (4.5:1 in outdoor) against what it sits on.
+- The focus indicator is an outline, never a shadow, so it survives forced colors, and its colour reaches 3:1 (4.5:1 in outdoor) against what it sits on.
 - Tab moves between parts; list continuation never traps Enter (a second Enter on an empty item leaves the list).
 - Revealing a secondary field moves focus into it, so keyboard shortcuts keep working.
 - The reading pages are a listbox of options, so they are operable from the keyboard and not only the pointer.
@@ -1181,22 +1211,19 @@ The line pitch and the text size are those of a notebook, so they **do not chang
   text-transform: uppercase; color: var(--color-text-muted); }
 .part__body { padding-inline: var(--space-5) var(--space-8); }
 
-/* Focus: a real border taken out of the padding, so the text does not move
-   and forced colors keeps it. Semantic tokens only: the primitives fail in dark. */
+/* Focus: the standard ring on the writing itself, so nothing moves and forced colors keeps it.
+   Semantic tokens only: the primitives fail in dark. */
 .part:focus-within .part__label { color: var(--state-info-text); }
-.part:focus-within .part__body { border-inline-start: 2px solid var(--color-selected-edge);
-  padding-inline-start: calc(var(--space-5) - 2px); }
+.ruled:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 4px; border-radius: 2px; }
 
-.ruled { width: 100%; border: none; outline: none; resize: none; overflow: hidden; padding: 0;
+.ruled { width: 100%; border: none; resize: none; overflow: hidden; padding: 0;
   font: 400 15px / var(--line) var(--font-sans); color: var(--color-text-primary); background-color: transparent;
   background-image: linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--color-border-subtle) calc(var(--line) - 1px));
   background-size: 100% var(--line); background-attachment: local; }
 .ruled::placeholder { font-style: italic; color: var(--color-text-muted); }
 
-/* The one highlighted part: a real border for the bar, and the standard ring for focus. */
-.part--highlight .part__body { background: var(--color-surface-inset); border-radius: var(--radius-sm);
-  border-inline-start: 3px solid var(--color-selected-edge); }
-.part--highlight:focus-within .part__body { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }
+/* The one highlighted part: the inset tone. Its body also has the holder; see The Holder. */
+.part--highlight .part__body { background: var(--color-surface-inset); border-radius: var(--radius-sm); }
 ```
 
 #### Measured
@@ -1207,7 +1234,7 @@ The line pitch and the text size are those of a notebook, so they **do not chang
 - **Geometry**: 900px and centred; 156px margin, 120px below 1100px; a continuous 1px margin rule; labels at 12px, 560, uppercase, 0.6px tracking; text at 15px on 28px; minimum heights 84, 28, 112, 112, 84 and 84px; heading line at 18px, 520, one underline, no box; exactly one highlighted part.
 - **Growth**: ten lines make a 280px part with no inner scrollbar; clearing returns it to its minimum; narrowing the window re-wraps and re-fits it on whole lines; the margin changes to 120px below 1100px.
 - **Lists and picks**: `1.`, `1)` and `-` continue; an empty item ends a list; Enter mid-line, Shift+Enter and plain lines are plain new lines; seven items make a 196px part; a chip adds, removes and follows the text.
-- **Focus** in each theme: a 2px solid border with no shadow, text that does not move, a bar at 3:1 (4.5:1 in outdoor), a label colour at 4.5:1 (7:1 in outdoor); the highlighted part keeps its 3px bar and takes the 2px ring; in forced colors every bar is still a border.
+- **Focus** in each theme: a 2px solid ring with no shadow, text that does not move, a ring at 3:1 (4.5:1 in outdoor), a label colour at 4.5:1 (7:1 in outdoor); the highlighted part keeps its holder and takes the same ring; in forced colors the ring and the holder are still drawn.
 - **Validation, secondary fields, the setup bar, the workspace, drafts, reading, print, density, right to left and 200% zoom**, as described in [Writing Workspace](#writing-workspace) and above.
 
 **Not measured**: how screen readers announce the sheet and the pages; text composed with an input method (Enter is guarded, not tested); a real printer or photocopier (print is emulated); a phone's on-screen keyboard; and file attachment, which the specimen only reveals (it uploads nothing).
@@ -1317,7 +1344,7 @@ Realis Aero must remain usable when glass, color, motion, and environmental imag
 ### Requirements
 
 - **Contrast**: Body text must meet WCAG 2.2 AA minimum contrast. Text sits on reading plates, and plates are measured on the pixels that are really behind them (see [Glass](#glass)). Every token pair of the tonal ladder and the state system is measured by `npm run check:tokens`, and the text actually painted on the specimen by `npm run check:render` (see [Verification](#verification)).
-- **Non-text contrast**: Input and checkbox edges, focus rings and the active-navigation bar reach 3:1 against their surface (WCAG 1.4.11).
+- **Non-text contrast**: Input and checkbox edges, focus rings, the holder and the tick of a selected row reach 3:1 against their surface (WCAG 1.4.11).
 - **Glass fallback**: Provide reduced-transparency surfaces for low vision, high contrast, battery saver, or unsupported backdrop blur.
 - **Keyboard**: All interactive components must be reachable, visible, and operable by keyboard.
 - **Focus**: Focus states must be at least 2px and not rely on glow alone.
@@ -1355,14 +1382,14 @@ Solar generation: 42 kilowatt-hours today, up 8 percent from yesterday. Last upd
 `dir="rtl"` on the root mirrors the layout, because the system's edges and positions are logical, not physical.
 
 - **Use logical properties**: `border-inline-start`, `inset-inline-start`, `padding-inline-start` and `text-align: end`, never `left` and `right`.
-- **These move with the direction**: the rail, the 3px selection bar, state edges, the frozen key column, and the table's column order.
+- **These move with the direction**: the rail, the holder, the selection box, the frozen key column, and the table's column order.
 - **Numbers and dates are isolated** with `<bdi>` (`unicode-bidi: isolate`). Without it a minus sign jumps to the wrong side of its digits ("12.4−") and a date reorders ("Sep 2026 12"), because digits are weakly directional and join the reordering of the surrounding text.
 - **Numbers stay aligned to the end of the cell** and keep tabular figures.
 - **Paths and identifiers stay left to right** (`direction: ltr`, isolated), so a truncated path keeps its identifying tail on the same side in a mirrored page.
 - **Marks are not mirrored.** None of the state marks has a direction.
 - **Charts keep their own direction** (`direction: ltr`): a time axis reads left to right in every language, and a chart's text anchors are tied to its geometry. Left to follow the page's direction, the specimen's chart clipped its labels and made them collide.
 - **Digits.** The specimen's Arabic line keeps Western digits for measurements, as the rest of the page does. Whether a product uses Arabic-Indic digits is a decision to make with readers of Arabic, per product.
-- **Checked**: a mirrored copy of the specimen is rendered and measured (edges, bar, frozen column, alignment, no sideways scroll, minus sign and date order). It uses English strings with one Arabic line; it has not been reviewed by Arabic readers.
+- **Checked**: a mirrored copy of the specimen is rendered and measured (edges, holder, frozen column, alignment, no sideways scroll, minus sign and date order). It uses English strings with one Arabic line; it has not been reviewed by Arabic readers.
 
 ## Performance
 
@@ -1521,9 +1548,7 @@ The dark values appear twice (explicit theme and system preference), and so do t
 
 /* State: each cue repeats one the state system gives. */
 .realis-glass[data-state="stale"] .realis-glass__streams path { opacity: var(--glass-stream-stale); animation: none; }
-.realis-glass[data-state="maintenance"] { border-inline-start: var(--stroke-state) solid var(--state-maintenance-mark); }
-.realis-glass[data-state="warning"] { border-inline-start: var(--stroke-state) solid var(--state-warning-mark); }
-.realis-glass[data-state="error"] { border-inline-start: var(--stroke-state) solid var(--state-error-mark); }
+.realis-glass:is([data-state="maintenance"], [data-state="warning"], [data-state="error"]) > .realis-glass__plate:first-of-type { /* the holder, closed up: see The Holder */ }
 .realis-glass[data-state="offline"] {
   background: var(--color-surface-inset);
   -webkit-backdrop-filter: none;
@@ -1766,14 +1791,9 @@ const accessibleLabel = computed(() => {
   font-size: 12px;
 }
 
-/* State edges are real borders, only on the states that have one. */
-.realis-metric[data-state="degraded"] {
-  border-inline-start: var(--stroke-state) solid var(--state-warning-mark);
-}
-
-.realis-metric[data-state="maintenance"] {
-  border-inline-start: var(--stroke-state) solid var(--state-maintenance-mark);
-}
+/* Degraded and maintenance rest in the holder: see The Holder. The other edges are real borders. */
+.realis-metric[data-state="degraded"] { --holder: var(--state-warning-mark); }
+.realis-metric[data-state="maintenance"] { --holder: var(--state-maintenance-mark); }
 
 .realis-metric[data-state="stale"] {
   border-style: dashed;
@@ -1983,11 +2003,11 @@ In a real browser, on [`specimen/index.html`](specimen/index.html).
 - **Table, continued:** range selection, copy to the clipboard, paste preview with its skips and cancel, discard; columns (show, hide, reorder within a group, widths, drag and double click, the protected key column, persistence, reset); truncation (the start is cut, the tail stays, no decision value clips, the full text is reachable).
 - **Large table:** 12,408 rows with about twenty in the page, true `aria-rowindex`, Ctrl+End to the last row, selection across scrolling, and the performance budget.
 - **Layers:** every action, enabled and disabled, with the status it announces; offline queueing, partial sync, a conflict and its resolution.
-- **Ruled sheet:** 21 areas of text measured on real pixels in light, dark and outdoor (lowest 5.38, 6.55 and 9.48:1); the geometry of the spec; growth, re-fit and the 120px margin; list continuation, quick picks and focus (a real border, no shadow, text that does not move, bar and label contrast, forced colors); validation and counters; the setup bar and both menus; the modal workspace, its focus trap and keys; drafts and the discard dialog; reading lines (56px, one tab stop, selection never changes a height); print (colour drops out, a signature box); density, right to left and 200% zoom.
+- **Ruled sheet:** 21 areas of text measured on real pixels in light, dark and outdoor (lowest 5.38, 6.55 and 9.48:1); the geometry of the spec; growth, re-fit and the 120px margin; list continuation, quick picks and focus (the standard ring, no shadow, text that does not move, ring and label contrast, forced colors); validation and counters; the setup bar and both menus; the modal workspace, its focus trap and keys; drafts and the discard dialog; reading lines (56px, one tab stop, selection never changes a height); print (colour drops out, a signature box); density, right to left and 200% zoom.
 - **Glass:** the glass page rendered with its text hidden, and the contrast of every plate text colour measured against the real pixels behind it, in light, dark, outdoor and reduced transparency (79 plate runs each) and over eight scroll positions of a moving list; the stress backdrops must make bare glass fail (15 of 32 bare runs in light, 19 in dark); no glass inside glass, no text on bare glass outside the stress samples; streams within 10% to 28% and 1px to 2px, eight categories with eight line styles, hidden from assistive technology; each layer switch removes its layer; a fresh reading pulses once on its own line and not under reduced motion; live, stale, offline and maintenance panels behave as specified; reduced transparency, outdoor, forced colors and print make every panel solid; and the page reflows and mirrors.
 - **Settings:** staged until Apply, an inert preview, Reset, Apply and persistence, Revert to defaults, a locked setting with its owner, reordering with announcements, Find, scope, painted contrast and target sizes.
 - **Type:** the bundled faces load, digits are tabular, the four weights differ.
-- **Right to left:** edges, bar, frozen column, alignment, minus sign and date order, and chart text kept inside its frame.
+- **Right to left:** edges, holder, frozen column, alignment, minus sign and date order, and chart text kept inside its frame.
 - **Modes:** glass is solid in outdoor and with reduced transparency; the system preference picks the theme; forced-colors edges, buttons and marks; reduced motion; print is light, leaves out the large table and its controls, and stays under 20,000px tall; at 200% zoom nothing clips.
 
 #### Export
@@ -2010,7 +2030,7 @@ Every character the specimen, the settings page, the glass page and the ruled sh
 - **Lowest measured contrast at the time of writing**: text 4.58 (light), 4.50 (dark), 7.37 (outdoor); marks and edges 3.06 (light), 3.29 (dark), 4.69 (outdoor); layers 1.16 (light), 1.13 (dark), 1.18 (outdoor).
 - **Counts**: each script prints its own total when it runs, and the CI log shows them. They are not copied here, because a number typed into prose stops being true the day a check is added.
 - **The render check can reproduce another machine's rendering**: `RA_CHROMIUM_ARGS=--font-render-hinting=full npm run check:render` gives the pixel-snapped glyph widths of the CI runner. The suite passes in both modes.
-- **The checks were tested against the defects they target**: a plate thinned to 45% or a stray text run on bare glass fails the glass checks, a focus bar drawn as `box-shadow`, the primitive `aero-blue-800` for the focus label, a list that rebuilds on selection, a 26px chip or a panel that stops trapping focus fails the sheet checks, a token edited without re-exporting, an alias pointing nowhere or a hand-edited exported colour fails the export checks, and re-introducing an overflowing field, a state edge drawn with `box-shadow`, a paler muted text, a component token declared on the root alone, or a character missing from the bundled face makes them fail.
+- **The checks were tested against the defects they target**: a plate thinned to 45% or a stray text run on bare glass fails the glass checks, a focus cue drawn as `box-shadow`, the primitive `aero-blue-800` for the focus label, a list that rebuilds on selection, a 26px chip or a panel that stops trapping focus fails the sheet checks, a token edited without re-exporting, an alias pointing nowhere or a hand-edited exported colour fails the export checks, and re-introducing an overflowing field, a state edge drawn with `box-shadow`, a paler muted text, a component token declared on the root alone, or a character missing from the bundled face makes them fail.
 - **Review renders** are written to [`specimen/screenshots/`](specimen/screenshots/): each theme, grayscale, forced colors, print and 200% zoom. Grayscale is reviewed by eye.
 
 **What the checks cannot tell us.** Text on glass is now measured on real pixels, but only over procedural stress backdrops, not photographs, video or maps. Real sunlight on a real screen, colour perception by people rather than a simulation, how screen readers actually announce the grid and the status lines (the checks read the attributes, not the speech), whether Arabic readers find the mirrored layout right, performance on large tables and low-end devices, and a real sync conflict, the Ruled Sheet with a screen reader, an input method or a printer, and a real clipboard (paste is tested with a dispatched paste event carrying text) all need people and devices. The keyboard model is tested in Chromium only.
@@ -2067,7 +2087,7 @@ A design qualifies as Realis Aero if it meets these standards:
 - **Density and direction**: The screen holds in compact and touch density and mirrored right to left, with nothing clipped.
 - **Type**: Only bundled faces draw text, digits are tabular and no character falls back to a system font.
 - **Disabled**: Disabled controls are focusable and state their reason.
-- **Ruled Sheet**: Every part has a visible label tied to its field; focus shows as a bar, not colour alone; ruled lines never reduce text contrast.
+- **Ruled Sheet**: Every part has a visible label tied to its field; focus shows as a ring, not colour alone; ruled lines never reduce text contrast.
 
 ## Visual Examples
 
@@ -2115,12 +2135,13 @@ These are renders of the working specimen, written by `npm run check:render`.
 ![Realis Aero settings, dark and right to left](specimen/screenshots/settings-dark-rtl.png)  
 *The applied settings in dark, compact and Arabic.*
 
-## Recommended v0.7 Next Steps
+## Recommended v0.8 Next Steps
 
 - **Done in v0.3 and v0.3.1**: tonal ladder, domain semantics, the Ruled Sheet and Writing Workspace.
 - **Done in v0.4**: state system, live values and data quality, three-tier tokens, dark and outdoor themes, forced colors, print, specimen and checks.
 - **Done in v0.5**: the token export, density, the table model (keyboard, range, copy and paste, columns, truncation, large tables), layered state and offline, bundled typography, right to left, settings, performance budgets, glass, the Ruled Sheet and Writing Workspace, and the smaller sections.
 - **Done in v0.6**: a documentation layer over the spec: nine pages under `docs/` (Introduction, How it works, Troubleshooting, Color, and the Button, Card, Dialog, Field and Metric components), `llms.txt`, `AGENTS.md`, `npm run check:docs`, and the release notes moved to [`CHANGELOG.md`](CHANGELOG.md). Tokens, preset and specimen are unchanged.
+- **Done in v0.7**: [the holder](#the-holder), in place of the bold coloured bar on the leading edge, in the specimen, the preset, the pages and the checks; a selection box on table rows; the standard focus ring in the Ruled Sheet.
 - **Ruled Sheet, continued**: file attachment with upload and quota (the specimen only reveals the field), a screen-reader pass over the sheet and the reading pages, input-method composition, and a real print and photocopy test.
 - **Tables, continued**: multi-column sort, row grouping, filters inside a column, export (the large table points to it), and bringing table edits into the named-change Undo of the layers model.
 - **Measure on a device**: run the large-table budget on a low-end phone and a low-end laptop, and add frames per second while scrolling, which the check cannot see.
@@ -2142,4 +2163,4 @@ These are renders of the working specimen, written by `npm run check:render`.
 
 ---
 
-**Realis Aero v0.6 is a feasible-future system: optimistic because it is measurable, beautiful because it is honest, and calm because it is built to be maintained.**
+**Realis Aero v0.7 is a feasible-future system: optimistic because it is measurable, beautiful because it is honest, and calm because it is built to be maintained.**
