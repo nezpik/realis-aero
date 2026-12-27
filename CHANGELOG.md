@@ -4,6 +4,17 @@ What changed in each version of Realis Aero, and the defects the checks found wh
 
 Realis Aero is at version 0.6 and is used from this repository: it is not published as a package (`"private": true` in `package.json`). Versions are numbered 0.x. Each entry says which of the token file, the specimen, the checks and the document it changed.
 
+## Realis Pale v0.4
+
+Realis Pale has its own version. v0.4 changes its token file, specimen, checks and document, for [Realis UI](https://github.com/nezpik/realis-ui), which builds components on it. Realis Aero itself is unchanged.
+
+- **Accents that stay apart.** `lichen` and `rose` were 0.006 apart in OKLab under simulated deuteranopia, so "done" and "difficulty" were one colour, and `skyline` and `wisp` were 0.013 apart. `skyline`, `lichen`, `rose` and `wisp` have new values at every hour and in Last Light; every two accents are now at least 0.07 apart under every simulated deficiency. `lantern`, the surfaces and the text colours are unchanged.
+- **An hour on any element.** `data-hour` and `data-theme="last-light"` worked on the root only. They now work on any element, and glow and motion are computed again there.
+- **Roles that were missing**: `selected-*`, `disabled-*` and `scrim`. `spark` now follows the hour and has a value in Last Light, where the specimen used to patch it.
+- **Forced colors** maps the token names to system colours, so a fill or stroke drawn from a token stays visible.
+- **No `disabled` attribute.** *Undo tidy* and *Link* stay focusable when they cannot act and say why. Before, pressing *Undo tidy* dropped focus.
+- **Checks**: colour-vision distance, the new roles, an hour on one element, every value and figure in the tables of sections 3.3, 3.5 and 3.6, and the printed number of checks. Section 15 had two stale figures, corrected.
+
 ## v0.6
 
 v0.6 is a documentation release. The token file, the Tailwind preset, the exports and the specimen's behaviour are unchanged (only their version labels moved). It adds a short route into the spec, and checks that hold that route to a browser.
